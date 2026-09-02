@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenNTPD Verbs Transports | Userspace UDP and RDMA UD</title>
+  <meta name="description" content="An experimental OpenNTPD patchset adding wire-compatible userspace UDP over raw-packet verbs and native InfiniBand RDMA unreliable datagrams without duplicating the NTP implementation.">
+  <meta name="theme-color" content="#11130f">
+  <link rel="canonical" href="index.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="index.html">
+  <meta property="og:title" content="OpenNTPD over raw-packet verbs and RDMA UD">
+  <meta property="og:description" content="Two kernel-bypass transports behind one small OpenNTPD transport seam. The packet parser, filter, peer selection, and clock discipline remain shared.">
+  <meta property="og:image" content="imgs/openntpd-goblin.png">
+  <meta property="og:image:alt" content="Black and white Silkie chicken mascot">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OpenNTPD over raw-packet verbs and RDMA UD">
+  <meta name="twitter:description" content="A source-level tour of userspace Ethernet/IP/UDP and native InfiniBand UD transports for OpenNTPD.">
+  <meta name="twitter:image" content="imgs/openntpd-goblin.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Serif:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="icon" href="imgs/openntpd-goblin.png" type="image/png" sizes="1254x1254">
+  <link rel="apple-touch-icon" href="imgs/openntpd-goblin.png">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="alternate" hreflang="zh-CN" href="zh-CN/index.html">
+  <link rel="alternate" hreflang="x-default" href="index.html">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="ntp-page">
+  <a class="skip-link" href="#design">Skip to the transport design</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="OpenNTPD verbs transports home">
+      <strong>OpenNTPD Verbs Transports</strong>
+      <small>userspace UDP / InfiniBand datagrams / one NTP core</small>
+    </a>
+    <nav class="nav" aria-label="Project navigation">
+      <a href="#design">Design</a>
+      <a href="#raw-udp">raw_udp</a>
+      <a href="#rdma-ud">rdma_ud</a>
+      <a href="#integration">Integration</a>
+      <a href="#status">Status</a>
+      <a href="#evidence">Evidence</a>
+      <a href="https://github.com/bitaskald/openntpd/tree/userspace-rdma-transports">Source</a>
+      <a class="language-link" href="zh-CN/index.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="ntp-hero" aria-labelledby="project-title">
+      <div class="section-shell ntp-hero-grid">
+        <div class="ntp-hero-copy">
+          <p class="eyebrow">Experimental OpenNTPD patchset / Linux + libibverbs</p>
+          <h1 id="project-title">NTP beyond<span>kernel UDP.</span></h1>
+          <p class="ntp-deck">
+            This project aims to improve Network Time Protocol (NTP)
+            synchronization accuracy and stability in datacenters where
+            userspace networking and InfiniBand are available. It adds two
+            kernel-bypass transports: standard Ethernet, Internet Protocol
+            version 4 (IPv4), and User Datagram Protocol (UDP) packets assembled
+            through a raw-packet verbs queue pair (QP); and native InfiniBand
+            remote direct memory access (RDMA) using unreliable datagrams (UD).
+            One NTP core remains above both.
+          </p>
+          <div class="ntp-actions">
+            <a class="button button-primary" href="#design">Read the architecture</a>
+            <a class="button button-secondary" href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/transport.c">Read transport.c</a>
+          </div>
+          <p class="ntp-hero-note">
+            <span>real kernel bypass</span>
+            <span>unreliable datagrams, not reliable connections</span>
+            <span>kernel UDP remains default</span>
+          </p>
+        </div>
+        <div class="ntp-mascot-wrap" aria-label="Project mascot">
+          <img class="ntp-mascot" src="imgs/openntpd-goblin.png" alt="A black and white Silkie chicken, the Goblin project mascot" width="1254" height="1254">
+          <p class="ntp-figure-label">VERBS TRANSPORTS BELOW.<br>ONE NTP CORE ABOVE.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ntp-proof" aria-label="Patchset invariants">
+      <div class="section-shell ntp-proof-grid">
+        <article><strong>raw_udp</strong><span>wire-compatible Ethernet/IP/UDP through <code>IBV_QPT_RAW_PACKET</code></span></article>
+        <article><strong>rdma_ud</strong><span>native InfiniBand unreliable datagrams through <code>IBV_QPT_UD</code></span></article>
+        <article><strong>one core</strong><span>shared NTP decoding, filtering, selection, and clock control</span></article>
+        <article><strong>udp</strong><span>the existing portable socket backend remains the default path</span></article>
+      </div>
+    </section>
+
+    <section class="study-section study-section-white" id="design">
+      <div class="section-shell">
+        <div class="study-heading design-heading">
+          <div>
+            <p class="eyebrow">Design</p>
+            <h2>Two new packet paths, one NTP implementation.</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              The patch adds a narrow transport boundary beneath OpenNTPD's
+              existing protocol code. Socket UDP continues through the original
+              kernel send/receive path. The two verbs backends deliver the same
+              NTP wire payload to the same client and server processing
+              functions.
+            </p>
+            <p class="study-intro">
+              NTP message validation, timestamp arithmetic, sample rejection,
+              filtering, peer selection, and discipline policy remain shared.
+            </p>
+            <p class="study-intro">
+              The project tests whether removing kernel-network processing from
+              the request and response path can reduce timing-sample variation
+              on suitably equipped datacenter hosts.
+            </p>
+            <div class="study-callout">
+              <strong>Shared behavior:</strong> transport choice changes how an
+              NTP datagram reaches the process. It does not select a different
+              clock algorithm.
+            </div>
+          </div>
+        </div>
+
+        <div class="patch-stack" aria-label="Layered architecture of the OpenNTPD transport patch">
+          <div class="patch-layer">
+            <div class="patch-layer-name"><small>Configuration</small><strong>ntpd.conf</strong></div>
+            <div class="patch-node-grid patch-node-grid-three">
+              <div class="patch-node"><code>transport udp</code><span>implicit default</span></div>
+              <div class="patch-node patch-node-green"><code>transport raw_udp</code><span>Ethernet verbs device</span></div>
+              <div class="patch-node patch-node-red"><code>transport rdma_ud</code><span>InfiniBand verbs device</span></div>
+            </div>
+          </div>
+          <div class="patch-layer">
+            <div class="patch-layer-name"><small>Shared protocol</small><strong>client.c / server.c</strong></div>
+            <div class="patch-node patch-node-wide">
+              <code>ntp_getmsg → offset &amp; delay → filter → peer selection → clock discipline</code>
+              <span>one path for every backend</span>
+            </div>
+          </div>
+          <div class="patch-layer patch-layer-accent">
+            <div class="patch-layer-name"><small>Transport seam</small><strong>transport.c</strong></div>
+            <div class="patch-node-grid patch-node-grid-six">
+              <div class="patch-node"><code>init</code></div>
+              <div class="patch-node"><code>send</code></div>
+              <div class="patch-node"><code>dispatch</code></div>
+              <div class="patch-node"><code>reset</code></div>
+              <div class="patch-node"><code>restart</code></div>
+              <div class="patch-node"><code>close</code></div>
+            </div>
+          </div>
+          <div class="patch-layer">
+            <div class="patch-layer-name"><small>Packet path</small><strong>operating system / libibverbs</strong></div>
+            <div class="patch-node-grid patch-node-grid-three">
+              <div class="patch-node"><code>UDP socket</code><span>kernel network stack</span></div>
+              <div class="patch-node patch-node-green"><code>RAW_PACKET QP</code><span>Ethernet data plane</span></div>
+              <div class="patch-node patch-node-red"><code>UD QP</code><span>InfiniBand data plane</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="study-section study-section-dark" id="raw-udp" aria-labelledby="raw-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">Backend 01 / raw_udp</p>
+            <h2 id="raw-title">UDP wire semantics, without the UDP socket path.</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              <code>raw_udp</code> opens an <code>IBV_QPT_RAW_PACKET</code>
+              queue pair on an Ethernet verbs device. A hardware flow rule
+              admits only frames for the configured destination media-access-control
+              (MAC) address, IPv4 address, and UDP port. Transmit constructs the complete frame in
+              userspace and posts it directly to the send queue.
+            </p>
+          </div>
+        </div>
+
+        <div class="packet-strip" aria-label="Userspace UDP frame layout">
+          <div class="packet-field packet-eth"><small>14 bytes</small><strong>Ethernet</strong><span>source, destination, 0x0800</span></div>
+          <div class="packet-field packet-ip"><small>20 bytes</small><strong>IPv4</strong><span>no fragmentation, low-delay service, checksum</span></div>
+          <div class="packet-field packet-udp"><small>8 bytes</small><strong>UDP</strong><span>ports, length, pseudo-header checksum</span></div>
+          <div class="packet-field packet-ntp"><small>48 bytes</small><strong>NTP</strong><span>the unchanged OpenNTPD message</span></div>
+        </div>
+
+        <div class="backend-grid">
+          <article class="backend-card">
+            <p class="eyebrow">Transmit</p>
+            <h3>Construct, checksum, post.</h3>
+            <ol class="number-list">
+              <li>Choose the configured local IPv4 address and per-peer source port.</li>
+              <li>Write Ethernet, fixed-length IPv4, and UDP headers around the NTP payload.</li>
+              <li>Calculate IPv4 and UDP checksums, including the UDP pseudo-header.</li>
+              <li>Copy into a registered TX slot and issue a signaled <code>IBV_WR_SEND</code>.</li>
+            </ol>
+          </article>
+          <article class="backend-card">
+            <p class="eyebrow">Receive</p>
+            <h3>Filter in hardware, validate in software.</h3>
+            <ol class="number-list">
+              <li>Steer matching Ethernet/IPv4/UDP frames into the raw QP.</li>
+              <li>Validate destination MAC, EtherType, IPv4 shape, fragmentation, lengths, and checksums.</li>
+              <li>On clients, also verify source IP, source port, and source MAC.</li>
+              <li>Pass only the extracted NTP payload to shared OpenNTPD parsing.</li>
+            </ol>
+          </article>
+        </div>
+        <p class="study-note">
+          The server learns a client's return MAC, address, and UDP port from
+          the received frame. A client must declare <code>query from</code> and
+          the server <code>lladdr</code>. The current backend is deliberately
+          IPv4-only.
+        </p>
+      </div>
+    </section>
+
+    <section class="study-section" id="rdma-ud" aria-labelledby="rdma-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">Backend 02 / rdma_ud</p>
+            <h2 id="rdma-title">Native unreliable datagrams. No TCP/IP envelope. No reliable-connection (RC) substitute.</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              <code>rdma_ud</code> posts the NTP payload to an InfiniBand UD
+              queue pair. It preserves datagram loss semantics: there are no
+              acknowledgements, retransmission layer, connection state, or
+              reliable-connection fallback hidden beneath NTP.
+            </p>
+          </div>
+        </div>
+
+        <div class="control-data-split">
+          <article>
+            <small>Control plane / kernel UDP over IP over InfiniBand (IPoIB)</small>
+            <h3>Discover a dynamic endpoint.</h3>
+            <p>A small versioned <code>ONTR</code> exchange publishes the server's local identifier (LID), QP number, queue key (QKey), and port. It exists because UD QP numbers are assigned dynamically.</p>
+          </article>
+          <div class="control-data-arrow" aria-hidden="true">→</div>
+          <article>
+            <small>Data plane / native InfiniBand UD</small>
+            <h3>Carry only the NTP payload.</h3>
+            <p>The client builds an address handle (AH) and posts to the discovered QP. The server derives a transient reply AH and source QP from each receive completion.</p>
+          </article>
+        </div>
+
+        <div class="lifecycle-grid" aria-label="RDMA resource lifecycle">
+          <article><b>01</b><h3>Select</h3><p>Open the named verbs device, query the requested physical port, and require an active InfiniBand link.</p></article>
+          <article><b>02</b><h3>Allocate</h3><p>Create a protection domain (PD), nonblocking completion channel, shared completion queue (CQ), and an <code>IBV_QPT_UD</code> QP.</p></article>
+          <article><b>03</b><h3>Register</h3><p>Register fixed receive (RX) and transmit (TX) memory regions (MRs); associate every work request with a typed slot through <code>wr_id</code>.</p></article>
+          <article><b>04</b><h3>Arm</h3><p>Move from reset through initialization to ready-to-receive (RTR) and ready-to-send (RTS), seed a random packet sequence number (PSN), and post all 64 receive buffers.</p></article>
+          <article><b>05</b><h3>Exchange</h3><p>Discover the remote endpoint, create its AH, post signaled sends, poll completions, and replenish each receive.</p></article>
+          <article><b>06</b><h3>Retire</h3><p>Release the flow, QP, AHs, MRs, CQ, channel, PD, and device context in dependency-safe order.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="study-section study-section-white" id="integration" aria-labelledby="integration-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">OpenNTPD integration</p>
+            <h2 id="integration-title">The seam is explicit and intentionally narrow.</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              The NTP engine creates verbs resources before chroot and privilege
+              drop, then exposes the completion-channel epoll descriptor to the
+              existing event loop. Client and server code branch only at the
+              packet I/O edge; successfully received payloads immediately
+              rejoin shared processing.
+            </p>
+          </div>
+        </div>
+
+        <div class="api-grid">
+          <article><code>transport_init()</code><p>Create privileged verbs resources for configured listeners and peers.</p></article>
+          <article><code>transport_client_send()</code><p>Submit a raw frame or UD payload, initiating endpoint discovery when needed.</p></article>
+          <article><code>transport_client_dispatch()</code><p>Drain control and CQ events, then call the common client packet processor.</p></article>
+          <article><code>transport_server_dispatch()</code><p>Receive through verbs and call the common server reply preparation path.</p></article>
+          <article><code>transport_restart()</code><p>Reset QPs in place without reopening devices from inside the chroot.</p></article>
+          <article><code>transport_close()</code><p>Release listeners, peers, registered memory, and verbs objects orderly.</p></article>
+        </div>
+
+        <div class="study-table-wrap source-table-wrap">
+          <table class="study-table source-table">
+            <thead><tr><th>Patch surface</th><th>Responsibility</th><th>What remains shared</th></tr></thead>
+            <tbody>
+              <tr><td><a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/transport.c"><code>src/transport.c</code></a></td><td>raw-packet and UD data planes, discovery, CQ dispatch, restart, teardown</td><td>NTP message semantics</td></tr>
+              <tr><td><a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/client.c"><code>src/client.c</code></a></td><td>select socket send/receive or verbs dispatch at the I/O boundary</td><td>validation, offset/delay, filters</td></tr>
+              <tr><td><a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/server.c"><code>src/server.c</code></a></td><td>separate reply preparation from backend-specific submission</td><td>reply fields and server policy</td></tr>
+              <tr><td><a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/parse.y"><code>src/parse.y</code></a></td><td>parse <code>transport</code>, <code>device</code>, <code>ibport</code>, and <code>lladdr</code></td><td>normal peer/listener configuration</td></tr>
+              <tr><td><a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/configure.ac"><code>configure.ac</code></a></td><td>detect epoll, verbs headers, and libibverbs; support required/disabled modes</td><td>portable UDP-only builds</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="study-section study-section-dark" aria-labelledby="event-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">Completion and recovery model</p>
+            <h2 id="event-title">The event loop sees a file descriptor. The backend owns the queue pair.</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              A per-transport epoll instance combines the nonblocking verbs
+              completion channel with the RDMA discovery socket when present.
+              CQ notifications are acknowledged and rearmed before completions
+              are drained. Every send is signaled so its TX slot and any
+              transient address handle have an unambiguous retirement point.
+            </p>
+          </div>
+        </div>
+
+        <div class="recovery-flow">
+          <div><small>Completion</small><strong>poll CQ</strong></div>
+          <b>→</b>
+          <div><small>Success</small><strong>retire TX / parse RX</strong></div>
+          <b>→</b>
+          <div><small>Receive</small><strong>repost slot</strong></div>
+          <b>↘</b>
+          <div class="recovery-error"><small>Error</small><strong>reset and re-arm QP</strong></div>
+        </div>
+
+        <div class="method-grid">
+          <article><h3>BOUNDED RINGS</h3><p>64 receive slots and 32 transmit slots use fixed 2 KiB registered strides. Exhausted sends return <code>ENOBUFS</code> and increment an explicit ring-overrun counter.</p></article>
+          <article><h3>RECEIVE REPLENISHMENT</h3><p>Each receive completion is reposted after processing. Repost failure enters recovery rather than silently shrinking the receive queue.</p></article>
+          <article><h3>QP RECOVERY</h3><p>On CQ or processing failure, transition to RESET, drain stale completions, clear TX ownership, return to RTS, and repost the complete receive ring.</p></article>
+          <article><h3>SEPARATE TELEMETRY</h3><p>CQ failures, post errors, malformed frames, repost failures, and ring overruns are logged independently from OpenNTPD sample rejection.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="study-section" aria-labelledby="config-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">Build and configuration</p>
+            <h2 id="config-title">Transport is selected per listener and per peer.</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              Linux builds detect <code>infiniband/verbs.h</code>,
+              <code>sys/epoll.h</code>, and libibverbs. Automatic detection is
+              the default; <code>--enable-rdma</code> makes missing support a
+              configuration error, while <code>--disable-rdma</code> produces
+              a normal UDP-only build.
+            </p>
+          </div>
+        </div>
+
+        <div class="code-grid">
+          <article class="code-panel">
+            <div><span>Build with required verbs support</span><small>shell</small></div>
+            <pre><code>./configure --enable-rdma
+make
+sudo make install</code></pre>
+          </article>
+          <article class="code-panel">
+            <div><span>Native InfiniBand UD</span><small>ntpd.conf</small></div>
+            <pre><code># reference
+listen on 10.88.88.2 transport rdma_ud \
+    device ibp65s0 ibport 1
+
+# client
+query from 10.88.88.4
+server 10.88.88.2 transport rdma_ud \
+    device ibp65s0 ibport 1</code></pre>
+          </article>
+          <article class="code-panel">
+            <div><span>Userspace Ethernet/IPv4/UDP</span><small>ntpd.conf</small></div>
+            <pre><code># reference
+listen on 10.100.0.2 transport raw_udp \
+    device rocep68s0
+
+# client
+query from 10.100.0.1
+server 10.100.0.2 transport raw_udp \
+    device rocep68s0 \
+    lladdr 0c:42:a1:22:e4:b6</code></pre>
+          </article>
+          <article class="code-panel">
+            <div><span>Portable default</span><small>ntpd.conf</small></div>
+            <pre><code># reference: unchanged kernel UDP
+listen on 10.10.0.2
+
+# client: unchanged kernel UDP
+server 10.10.0.2</code></pre>
+          </article>
+        </div>
+        <p class="study-note">Userspace transports require numeric addresses, the named physical verbs device, and direct reachability on the same Ethernet or InfiniBand fabric.</p>
+      </div>
+    </section>
+
+    <section class="study-section study-section-white" id="status" aria-labelledby="status-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">Support boundary</p>
+            <h2 id="status-title">Current support and limitations.</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              These are research transports in an OpenNTPD fork, not an
+              upstream-supported feature. Failing capability checks stop
+              initialization clearly; a non-verbs build retains ordinary UDP
+              and refuses a configuration that requests an unavailable backend.
+            </p>
+          </div>
+        </div>
+
+        <div class="study-table-wrap">
+          <table class="study-table support-table">
+            <thead><tr><th>Transport</th><th>Platform</th><th>Link layer</th><th>Addressing</th><th>Current boundary</th></tr></thead>
+            <tbody>
+              <tr><td><span class="transport-key udp10"></span><code>udp</code></td><td>portable OpenNTPD targets</td><td>kernel-selected</td><td>normal hostnames/IP</td><td>unchanged default</td></tr>
+              <tr><td><span class="transport-key uudp100"></span><code>raw_udp</code></td><td>Linux + epoll + libibverbs</td><td>verbs Ethernet</td><td>numeric IPv4 + MAC</td><td>IPv4 only; same L2 fabric</td></tr>
+              <tr><td><span class="transport-key ib40"></span><code>rdma_ud</code></td><td>Linux + epoll + libibverbs</td><td>native InfiniBand</td><td>numeric IP for discovery</td><td>same IB fabric</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ul class="limitation-list patch-limitations">
+          <li><span><strong>Known recovery gap:</strong> after a complete server-process restart, a client can retain the old UD QP number. We are investigating how to invalidate the stale address, rediscover the new server QP, and verify automatic reacquisition.</span></li>
+          <li><span><strong>Raw UDP scope:</strong> IPv6, IP options, fragmentation, routing, neighbor discovery, and a general-purpose userspace network stack are intentionally outside the current backend.</span></li>
+          <li><span><strong>Security model:</strong> the patch preserves NTP's protocol semantics; it does not add authentication. Direct device access is established before privilege drop and should be limited to controlled fabrics.</span></li>
+          <li><span><strong>Timestamp model:</strong> all paths currently use equivalent software-visible timestamps. Hardware timestamping is disabled for both verbs backends in the baseline experiment.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="study-section" id="evidence" aria-labelledby="evidence-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">Implementation validation</p>
+            <h2 id="evidence-title">Exercised under load, loss, restart, and clock disturbance.</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              The two backends were exercised between the same physical hosts
+              beside kernel UDP on 10 and 100 GbE. Three randomized repetitions
+              covered free-running measurement, synchronization, contention,
+              directional load, bursts, clock and frequency recovery, packet
+              loss, and lifecycle failures. The performance goal failed in this
+              run: each nominally faster path worsened peer jitter relative to
+              kernel UDP over 10 GbE.
+            </p>
+          </div>
+        </div>
+
+        <div class="validation-grid">
+          <article><strong>372 / 372</strong><span>scheduled conditions produced analyzable data after two invalid conditions were repaired and rerun</span></article>
+          <article><strong>11,276</strong><span>request observations recorded with unique sequences and full-precision T1–T4 values</span></article>
+          <article><strong>10.8× baseline</strong><span>steady-state peer jitter for raw userspace UDP relative to kernel UDP over 10 GbE, despite the lower packet latency</span></article>
+          <article><strong>one gap found</strong><span>RDMA UD server-restart rediscovery failed inside the 24-second observation window</span></article>
+        </div>
+        <p class="study-note">
+          Here peer jitter is the root-mean-square variation among surviving
+          offset samples in OpenNTPD's current eight-sample filter window,
+          measured relative to the lowest-delay sample. Lower jitter means a
+          more consistent input to clock discipline. The cause of the measured
+          regression is still under investigation.<br><br>
+          Both backends completed NTP exchanges through the shared protocol
+          code. The same run found that each nominally faster path worsened
+          steady-state jitter and also exposed the UD restart defect. The data
+          do not establish absolute Coordinated
+          Universal Time (UTC) accuracy or performance on other hardware.
+        </p>
+      </div>
+    </section>
+
+    <section class="study-section study-section-white" aria-labelledby="source-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">Source and reproducibility</p>
+            <h2 id="source-title">Source, configuration, and validation data.</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              The repository contains the daemon patch, configuration grammar,
+              manual-page documentation, two-host runner, raw observation
+              schema, analyzer, plots, and the compact evidence bundle used to
+              validate the new packet paths.
+            </p>
+          </div>
+        </div>
+
+        <div class="artifact-grid">
+          <a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/transport.c"><strong>Transport implementation ↗</strong><span>QP creation, raw frame codec, UD discovery, CQ dispatch, recovery, and teardown.</span></a>
+          <a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/ntpd.conf.5.in"><strong>Configuration manual ↗</strong><span>Syntax, examples, requirements, privilege timing, and fabric constraints.</span></a>
+          <a href="https://github.com/bitaskald/openntpd/tree/userspace-rdma-transports"><strong>Complete source ↗</strong><span>The OpenNTPD fork, build integration, experiment runner, and documentation.</span></a>
+          <a href="openntpd-artifacts/manifest.json"><strong>Validation manifest ↗</strong><span>Run identity, condition validity, calibration, source hashes, resume history, and cleanup.</span></a>
+          <a href="openntpd-artifacts/observations.csv.gz"><strong>Raw observations ↗</strong><span>Full-precision per-exchange timing records from all four validation paths.</span></a>
+          <a href="openntpd-artifacts/transport-events.csv.gz"><strong>Backend events ↗</strong><span>Injected loss, queue-pair recovery, socket errors, and transport telemetry.</span></a>
+          <a href="openntpd-artifacts/config.toml"><strong>Validation configuration ↗</strong><span>Explicit devices, addresses, ports, topology expectations, and workload controls.</span></a>
+          <a href="openntpd-artifacts/topology-validation.json"><strong>Topology record ↗</strong><span>Observed interfaces, drivers, adapter identities, speeds, RDMA devices, and link layers.</span></a>
+          <a href="openntpd-artifacts/report.md"><strong>Measurements report ↗</strong><span>Experiment conditions and measured offsets.</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="study-cta">
+      <div class="section-shell study-cta-grid">
+        <div>
+          <p class="eyebrow">The patch in one sentence</p>
+          <h2>Two kernel-bypass transports use the same OpenNTPD implementation.</h2>
+        </div>
+        <div class="study-cta-links">
+          <a href="https://github.com/bitaskald/openntpd/tree/userspace-rdma-transports">Browse the patch branch →</a>
+          <a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/transport.c">Inspect transport.c →</a>
+          <a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/ntpd.conf.5.in">Read the transport manual →</a>
+          <a href="openntpd-artifacts/report.md">Read the experiment report →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>OPENNTPD VERBS TRANSPORTS / RAW UDP / RDMA UD / 2026</p>
+    <p>Experimental fork. Kernel UDP remains the portable default.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,35 @@
+[
+  {
+    "clock_baseline_verification_ns": 17433797,
+    "repetition": 1,
+    "seed": 20260901,
+    "transport_order": [
+      "uudp100",
+      "udp100",
+      "udp10",
+      "ib40"
+    ]
+  },
+  {
+    "clock_baseline_verification_ns": 10300471,
+    "repetition": 2,
+    "seed": 20260902,
+    "transport_order": [
+      "udp10",
+      "udp100",
+      "ib40",
+      "uudp100"
+    ]
+  },
+  {
+    "clock_baseline_verification_ns": 385109,
+    "repetition": 3,
+    "seed": 20260903,
+    "transport_order": [
+      "uudp100",
+      "udp10",
+      "udp100",
+      "ib40"
+    ]
+  }
+]

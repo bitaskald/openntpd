@@ -41,6 +41,7 @@
 #define	PFD_MAX		3
 
 volatile sig_atomic_t	 ntp_quit = 0;
+volatile sig_atomic_t	 ntp_restart_transport = 0;
 struct imsgbuf		*ibuf_main;
 static struct imsgbuf	*ibuf_dns;
 struct ntpd_conf	*conf;
@@ -64,6 +65,9 @@ ntp_sighdlr(int sig)
 	case SIGINT:
 	case SIGTERM:
 		ntp_quit = 1;
+		break;
+	case SIGUSR1:
+		ntp_restart_transport = 1;
 		break;
 	}
 }
@@ -104,6 +108,8 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
 	if (!nconf->debug && setsid() == -1)
 		fatal("setsid");
 	log_procinit("ntp");
+	if (experiment_init() == -1)
+		fatalx("experiment initialization failed");
 
 	if ((se = getservbyname("ntp", "udp")) == NULL)
 		fatal("getservbyname");
@@ -115,6 +121,12 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
 		fatalx("control socket listen failed");
 	if ((nullfd = open("/dev/null", O_RDWR)) == -1)
 		fatal(NULL);
+
+	conf = nconf;
+	TAILQ_FOREACH(p, &conf->ntp_peers, entry)
+		client_peer_init(p);
+	if (transport_init(conf, se) == -1)
+		fatalx("transport initialization failed");
 
 	if (stat(pw->pw_dir, &stb) == -1) {
 		fatal("privsep dir %s could not be opened", pw->pw_dir);
@@ -137,7 +149,6 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
 
 	setproctitle("ntp engine");
 
-	conf = nconf;
 	setup_listeners(se, conf, &listener_cnt);
 
 	if (setgroups(1, &pw->pw_gid) ||
@@ -153,6 +164,7 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
 
 	signal(SIGTERM, ntp_sighdlr);
 	signal(SIGINT, ntp_sighdlr);
+	signal(SIGUSR1, ntp_sighdlr);
 	signal(SIGPIPE, SIG_IGN);
 	signal(SIGHUP, SIG_IGN);
 	signal(SIGCHLD, SIG_DFL);
@@ -172,9 +184,6 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
 	TAILQ_FOREACH(cstr, &conf->constraints, entry)
 		constraint_cnt += constraint_init(cstr);
 
-	TAILQ_FOREACH(p, &conf->ntp_peers, entry)
-		client_peer_init(p);
-
 	memset(&conf->status, 0, sizeof(conf->status));
 
 	conf->freq.num = 0;
@@ -185,14 +194,22 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
 	conf->freq.y = 0.0;
 	conf->freq.overall_offset = 0.0;
 
-	conf->status.synced = 0;
-	imsg_compose(ibuf_main, IMSG_UNSYNCED, 0, 0, -1, NULL, 0);
+	conf->status.synced = experiment_reference();
+	if (!conf->status.synced)
+		imsg_compose(ibuf_main, IMSG_UNSYNCED, 0, 0, -1, NULL, 0);
 	clock_getres(CLOCK_REALTIME, &tp);
 	b = 1000000000 / tp.tv_nsec;	/* convert to Hz */
 	for (a = 0; b > 1; a--, b >>= 1)
 		;
 	conf->status.precision = a;
 	conf->scale = 1;
+	if (experiment_reference()) {
+		conf->status.stratum = 1;
+		conf->status.leap = LI_NOWARNING;
+		conf->status.reftime = gettime_corrected();
+		memcpy(&conf->status.refid, "XPRM", sizeof(conf->status.refid));
+		log_info("experiment reference clock enabled");
+	}
 
 	TAILQ_INIT(&ctl_conns);
 	sensor_init();
@@ -205,6 +222,32 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
 		peer_cnt++;
 
 	while (ntp_quit == 0) {
+		if (ntp_restart_transport) {
+			log_info("restarting experiment transports");
+			TAILQ_FOREACH(la, &conf->listen_addrs, entry) {
+				if (la->transport == NTP_TRANSPORT_UDP && la->fd != -1) {
+					close(la->fd);
+					la->fd = -1;
+				}
+			}
+			TAILQ_FOREACH(p, &conf->ntp_peers, entry)
+				if (p->transport == NTP_TRANSPORT_UDP &&
+				    p->query.fd != -1) {
+					close(p->query.fd);
+					p->query.fd = -1;
+				}
+			TAILQ_FOREACH(p, &conf->ntp_peers, entry) {
+				memset(p->reply, 0, sizeof(p->reply));
+				memset(&p->update, 0, sizeof(p->update));
+				client_peer_init(p);
+			}
+			if (transport_restart(conf) == -1)
+				fatalx("transport reinitialization failed");
+			if (setup_listeners(se, conf, &listener_cnt) == -1)
+				fatalx("listener reinitialization failed");
+			ntp_restart_transport = 0;
+			log_info("experiment transports restarted");
+		}
 		if (peer_cnt > idx2peer_elms) {
 			if ((newp = reallocarray(idx2peer, peer_cnt,
 			    sizeof(*idx2peer))) == NULL) {
@@ -232,7 +275,8 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
 		}
 
 		memset(pfd, 0, sizeof(*pfd) * pfd_elms);
-		memset(idx2peer, 0, sizeof(*idx2peer) * idx2peer_elms);
+		if (idx2peer_elms != 0)
+			memset(idx2peer, 0, sizeof(*idx2peer) * idx2peer_elms);
 		nextaction = getmonotime() + 900;
 		pfd[PFD_PIPE_MAIN].fd = ibuf_main->fd;
 		pfd[PFD_PIPE_MAIN].events = POLLIN;
@@ -262,15 +306,19 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
 					sent_cnt++;
 			}
 			if (p->deadline > 0 && p->deadline <= getmonotime()) {
-				timeout = 300;
+				timeout = experiment_enabled() ?
+				    experiment_interval(1) : 300;
 				log_debug("no reply from %s received in time, "
 				    "next query %ds", log_ntp_addr( p->addr),
 				    timeout);
+				experiment_log_timeout(p);
 				if (p->trustlevel >= TRUSTLEVEL_BADPEER &&
 				    (p->trustlevel /= 2) < TRUSTLEVEL_BADPEER)
 					log_info("peer %s now invalid",
 					    log_ntp_addr(p->addr));
-				if (client_nextaddr(p) == 1) {
+				if (experiment_enabled())
+					p->state = STATE_DNS_DONE;
+				else if (client_nextaddr(p) == 1) {
 					peer_addr_head_clear(p);
 					client_nextaddr(p);
 				}
@@ -400,10 +448,12 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
 			ctl_cnt += control_accept(fd_ctl);
 		}
 
-		for (j = PFD_MAX; nfds > 0 && j < idx_peers; j++)
+		la = TAILQ_FIRST(&conf->listen_addrs);
+		for (j = PFD_MAX; nfds > 0 && j < idx_peers;
+		    j++, la = TAILQ_NEXT(la, entry))
 			if (pfd[j].revents & (POLLIN|POLLERR)) {
 				nfds--;
-				if (server_dispatch(pfd[j].fd, conf) == -1) {
+				if (server_dispatch(la, conf) == -1) {
 					log_warn("pipe write error (conf)");
 					ntp_quit = 1;
 				}
@@ -455,7 +505,8 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
 		 */
 		interval = INTERVAL_QUERY_NORMAL * conf->scale;
 		interval += SCALE_INTERVAL(interval) - 1;
-		if (conf->status.synced && last_action + 3 * interval < now) {
+		if (!experiment_reference() && conf->status.synced &&
+		    last_action + 3 * interval < now) {
 			log_info("clock is now unsynced due to lack of replies");
 			conf->status.synced = 0;
 			conf->scale = 1;
@@ -464,6 +515,8 @@ ntp_main(struct ntpd_conf *nconf, struct passwd *pw, int argc, char **argv)
 		}
 	}
 
+	transport_close(conf);
+	experiment_close();
 	imsgbuf_write(ibuf_main);
 	imsgbuf_clear(ibuf_main);
 	free(ibuf_main);
@@ -808,10 +861,11 @@ priv_adjtime(void)
 	conf->status.stratum = offsets[i]->status.stratum;
 	conf->status.leap = offsets[i]->status.leap;
 
-	imsg_compose(ibuf_main, IMSG_ADJTIME, 0, 0, -1,
-	    &offset_median, sizeof(offset_median));
-
-	priv_adjfreq(offset_median);
+	if (!experiment_no_discipline()) {
+		imsg_compose(ibuf_main, IMSG_ADJTIME, 0, 0, -1,
+		    &offset_median, sizeof(offset_median));
+		priv_adjfreq(offset_median);
+	}
 
 	conf->status.reftime = gettime();
 	conf->status.stratum++;	/* one more than selected peer */

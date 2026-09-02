@@ -28,6 +28,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
+#include <stdint.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -67,9 +68,17 @@ struct opts {
 	int		stratum;
 	int		rtable;
 	int		trusted;
+	int		port;
+	int		ib_port;
+	enum ntp_transport transport;
+	char		device[NTP_DEVICE_NAME_MAX];
+	u_int8_t	lladdr[NTP_LLADDR_LEN];
+	int		has_lladdr;
 	char		*refstr;
 } opts;
 void		opts_default(void);
+void		set_addr_port(struct sockaddr_storage *, int);
+int		parse_lladdr(const char *, u_int8_t *);
 
 typedef struct {
 	union {
@@ -84,7 +93,8 @@ typedef struct {
 %}
 
 %token	LISTEN ON CONSTRAINT CONSTRAINTS FROM QUERY TRUSTED
-%token	SERVER SERVERS SENSOR CORRECTION RTABLE REFID STRATUM WEIGHT
+%token	SERVER SERVERS SENSOR CORRECTION DEVICE IBPORT LLADDR PORT RTABLE REFID
+%token	STRATUM TRANSPORT WEIGHT
 %token	ERROR
 %token	<v.string>		STRING
 %token	<v.number>		NUMBER
@@ -98,6 +108,11 @@ typedef struct {
 %type	<v.opts>		stratum
 %type	<v.opts>		weight
 %type	<v.opts>		trusted
+%type	<v.opts>		device
+%type	<v.opts>		ibport
+%type	<v.opts>		lladdr
+%type	<v.opts>		port
+%type	<v.opts>		transport
 %%
 
 grammar		: /* empty */
@@ -110,6 +125,14 @@ main		: LISTEN ON address listen_opts	{
 			struct listen_addr	*la;
 			struct ntp_addr		*h, *next;
 
+			if ($4.transport != NTP_TRANSPORT_UDP &&
+			    $4.device[0] == '\0') {
+				yyerror("device is required for non-UDP transports");
+				free($3->name);
+				free($3);
+				YYERROR;
+			}
+
 			if ((h = $3->a) == NULL &&
 			    (host_dns($3->name, 0, &h) == -1 || !h)) {
 				yyerror("could not resolve \"%s\"", $3->name);
@@ -120,11 +143,24 @@ main		: LISTEN ON address listen_opts	{
 
 			for (; h != NULL; h = next) {
 				next = h->next;
+				if ($4.transport == NTP_TRANSPORT_RAW_UDP &&
+				    h->ss.ss_family != AF_INET) {
+					yyerror("raw_udp listeners require IPv4");
+					free(h);
+					free($3->name);
+					free($3);
+					YYERROR;
+				}
 				la = calloc(1, sizeof(struct listen_addr));
 				if (la == NULL)
 					fatal("listen on calloc");
 				la->fd = -1;
 				la->rtable = $4.rtable;
+				la->transport = $4.transport;
+				la->ib_port = $4.ib_port;
+				strlcpy(la->device, $4.device,
+				    sizeof(la->device));
+				set_addr_port(&h->ss, $4.port);
 				memcpy(&la->sa, &h->ss,
 				    sizeof(struct sockaddr_storage));
 				TAILQ_INSERT_TAIL(&conf->listen_addrs, la,
@@ -164,6 +200,23 @@ main		: LISTEN ON address listen_opts	{
 			struct ntp_peer		*p;
 			struct ntp_addr		*h, *next;
 
+			if ($3.transport != NTP_TRANSPORT_UDP &&
+			    ($3.device[0] == '\0' || $2->a == NULL)) {
+				yyerror("non-UDP servers require a numeric address "
+				    "and device");
+				free($2->name);
+				free($2);
+				YYERROR;
+			}
+			if ($3.transport == NTP_TRANSPORT_RAW_UDP &&
+			    (!$3.has_lladdr || query_addr4.sin_family != AF_INET)) {
+				yyerror("raw_udp servers require query from IPv4 "
+				    "and lladdr");
+				free($2->name);
+				free($2);
+				YYERROR;
+			}
+
 			h = $2->a;
 			do {
 				if (h != NULL) {
@@ -177,13 +230,29 @@ main		: LISTEN ON address listen_opts	{
 						free($2);
 						YYERROR;
 					}
+					if ($3.transport == NTP_TRANSPORT_RAW_UDP &&
+					    h->ss.ss_family != AF_INET) {
+						yyerror("raw_udp servers require IPv4");
+						free(h);
+						free($2->name);
+						free($2);
+						YYERROR;
+					}
 					h->next = NULL;
+					set_addr_port(&h->ss, $3.port);
 				} else
 					next = NULL;
 
 				p = new_peer();
 				p->weight = $3.weight;
 				p->trusted = $3.trusted;
+				p->transport = $3.transport;
+				p->port = $3.port;
+				p->ib_port = $3.ib_port;
+				strlcpy(p->device, $3.device,
+				    sizeof(p->device));
+				memcpy(p->lladdr, $3.lladdr, sizeof(p->lladdr));
+				p->has_lladdr = $3.has_lladdr;
 				conf->trusted_peers = conf->trusted_peers ||
 				    $3.trusted;
 				p->query_addr4 = query_addr4;
@@ -207,6 +276,23 @@ main		: LISTEN ON address listen_opts	{
 			struct ntp_peer		*p;
 			struct ntp_addr		*h, *next;
 
+			if ($3.transport != NTP_TRANSPORT_UDP &&
+			    ($3.device[0] == '\0' || $2->a == NULL)) {
+				yyerror("non-UDP servers require a numeric address "
+				    "and device");
+				free($2->name);
+				free($2);
+				YYERROR;
+			}
+			if ($3.transport == NTP_TRANSPORT_RAW_UDP &&
+			    (!$3.has_lladdr || query_addr4.sin_family != AF_INET)) {
+				yyerror("raw_udp server requires query from IPv4 "
+				    "and lladdr");
+				free($2->name);
+				free($2);
+				YYERROR;
+			}
+
 			p = new_peer();
 			for (h = $2->a; h != NULL; h = next) {
 				next = h->next;
@@ -220,12 +306,28 @@ main		: LISTEN ON address listen_opts	{
 					free($2);
 					YYERROR;
 				}
+				if ($3.transport == NTP_TRANSPORT_RAW_UDP &&
+				    h->ss.ss_family != AF_INET) {
+					yyerror("raw_udp server requires IPv4");
+					free(h);
+					free(p);
+					free($2->name);
+					free($2);
+					YYERROR;
+				}
 				h->next = p->addr;
+				set_addr_port(&h->ss, $3.port);
 				p->addr = h;
 			}
 
 			p->weight = $3.weight;
 			p->trusted = $3.trusted;
+			p->transport = $3.transport;
+			p->port = $3.port;
+			p->ib_port = $3.ib_port;
+			strlcpy(p->device, $3.device, sizeof(p->device));
+			memcpy(p->lladdr, $3.lladdr, sizeof(p->lladdr));
+			p->has_lladdr = $3.has_lladdr;
 			conf->trusted_peers = conf->trusted_peers ||
 			    $3.trusted;
 			p->query_addr4 = query_addr4;
@@ -410,6 +512,10 @@ listen_opts_l	: listen_opts_l listen_opt
 		| listen_opt
 		;
 listen_opt	: rtable
+		| device
+		| ibport
+		| port
+		| transport
 		;
 
 server_opts	:	{ opts_default(); }
@@ -422,6 +528,11 @@ server_opts_l	: server_opts_l server_opt
 		;
 server_opt	: weight
 		| trusted
+		| device
+		| ibport
+		| lladdr
+		| port
+		| transport
 		;
 
 sensor_opts	:	{ opts_default(); }
@@ -493,6 +604,63 @@ rtable		: RTABLE NUMBER {
 trusted		: TRUSTED	{
 			opts.trusted = 1;
 		}
+		;
+
+device		: DEVICE STRING {
+			if (strlcpy(opts.device, $2, sizeof(opts.device)) >=
+			    sizeof(opts.device)) {
+				yyerror("device name is too long");
+				free($2);
+				YYERROR;
+			}
+			free($2);
+		}
+		;
+
+ibport		: IBPORT NUMBER {
+			if ($2 < 1 || $2 > UINT8_MAX) {
+				yyerror("ibport must be between 1 and %u", UINT8_MAX);
+				YYERROR;
+			}
+			opts.ib_port = $2;
+		}
+		;
+
+lladdr		: LLADDR STRING {
+			if (parse_lladdr($2, opts.lladdr) == -1) {
+				yyerror("invalid link-layer address: %s", $2);
+				free($2);
+				YYERROR;
+			}
+			opts.has_lladdr = 1;
+			free($2);
+		}
+		;
+
+port		: PORT NUMBER {
+			if ($2 < 1 || $2 > UINT16_MAX) {
+				yyerror("port must be between 1 and %u", UINT16_MAX);
+				YYERROR;
+			}
+			opts.port = $2;
+		}
+		;
+
+transport	: TRANSPORT STRING {
+			if (strcmp($2, "udp") == 0)
+				opts.transport = NTP_TRANSPORT_UDP;
+			else if (strcmp($2, "rdma_ud") == 0)
+				opts.transport = NTP_TRANSPORT_RDMA_UD;
+			else if (strcmp($2, "raw_udp") == 0)
+				opts.transport = NTP_TRANSPORT_RAW_UDP;
+			else {
+				yyerror("unknown transport: %s", $2);
+				free($2);
+				YYERROR;
+			}
+			free($2);
+		}
+		;
 
 %%
 
@@ -502,6 +670,36 @@ opts_default(void)
 	memset(&opts, 0, sizeof opts);
 	opts.weight = 1;
 	opts.stratum = 1;
+	opts.ib_port = 1;
+}
+
+void
+set_addr_port(struct sockaddr_storage *ss, int port)
+{
+	if (port == 0)
+		return;
+	if (ss->ss_family == AF_INET)
+		((struct sockaddr_in *)ss)->sin_port = htons(port);
+	else if (ss->ss_family == AF_INET6)
+		((struct sockaddr_in6 *)ss)->sin6_port = htons(port);
+}
+
+int
+parse_lladdr(const char *s, u_int8_t *addr)
+{
+	unsigned int b[NTP_LLADDR_LEN];
+	char tail;
+	int i;
+
+	if (sscanf(s, "%x:%x:%x:%x:%x:%x%c", &b[0], &b[1], &b[2],
+	    &b[3], &b[4], &b[5], &tail) != NTP_LLADDR_LEN)
+		return (-1);
+	for (i = 0; i < NTP_LLADDR_LEN; i++) {
+		if (b[i] > UINT8_MAX)
+			return (-1);
+		addr[i] = b[i];
+	}
+	return (0);
 }
 
 struct keywords {
@@ -539,9 +737,13 @@ lookup(char *s)
 		{ "constraint",		CONSTRAINT},
 		{ "constraints",	CONSTRAINTS},
 		{ "correction",		CORRECTION},
+		{ "device",		DEVICE},
 		{ "from",		FROM},
+		{ "ibport",		IBPORT},
 		{ "listen",		LISTEN},
+		{ "lladdr",		LLADDR},
 		{ "on",			ON},
+		{ "port",		PORT},
 		{ "query",		QUERY},
 		{ "refid",		REFID},
 		{ "rtable",		RTABLE},
@@ -549,6 +751,7 @@ lookup(char *s)
 		{ "server",		SERVER},
 		{ "servers",		SERVERS},
 		{ "stratum",		STRATUM},
+		{ "transport",		TRANSPORT},
 		{ "trusted",		TRUSTED},
 		{ "weight",		WEIGHT}
 	};

@@ -27,6 +27,7 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <pwd.h>
+#include <stdint.h>
 #include <stdarg.h>
 #include <poll.h>
 #include <imsg.h>
@@ -73,6 +74,8 @@
 #define	MAX_FREQUENCY_ADJUST	128e-5	/* max correction per iteration */
 #define MAX_SEND_ERRORS		3	/* max send errors before reconnect */
 #define	MAX_DISPLAY_WIDTH	80	/* max chars in ctl_show report line */
+#define	NTP_DEVICE_NAME_MAX	64
+#define	NTP_LLADDR_LEN		6
 
 #define FILTER_ADJFREQ		0x01	/* set after doing adjfreq */
 #define AUTO_REPLIES    	4	/* # of ntp replies we want for auto */
@@ -113,11 +116,39 @@ enum client_state {
 	STATE_INVALID
 };
 
+enum ntp_transport {
+	NTP_TRANSPORT_UDP,
+	NTP_TRANSPORT_RDMA_UD,
+	NTP_TRANSPORT_RAW_UDP
+};
+
+/*
+ * Software-visible timestamps used by the transport experiment.  The NTP
+ * value is what the protocol code consumes; the integer values retain the
+ * full resolution returned by clock_gettime(2) for the raw trace.
+ */
+struct ntp_timestamp {
+	double		 ntp;
+	uint64_t	 realtime_ns;
+	uint64_t	 monotonic_ns;
+};
+
+struct ntp_server_exchange {
+	struct ntp_timestamp	 receive;
+	struct ntp_timestamp	 transmit;
+	uint64_t		 token;
+	uint64_t		 sequence;
+};
+
 struct listen_addr {
 	TAILQ_ENTRY(listen_addr)	 entry;
 	struct sockaddr_storage		 sa;
+	enum ntp_transport		 transport;
+	char				 device[NTP_DEVICE_NAME_MAX];
+	void				*transport_ctx;
 	int				 fd;
 	int				 rtable;
+	u_int8_t			 ib_port;
 };
 
 struct ntp_addr {
@@ -171,6 +202,10 @@ struct ntp_peer {
 	struct ntp_offset		 update;
 	struct sockaddr_in		 query_addr4;
 	struct sockaddr_in6		 query_addr6;
+	enum ntp_transport		 transport;
+	char				 device[NTP_DEVICE_NAME_MAX];
+	u_int8_t			 lladdr[NTP_LLADDR_LEN];
+	void				*transport_ctx;
 	enum client_state		 state;
 	time_t				 next;
 	time_t				 deadline;
@@ -182,6 +217,11 @@ struct ntp_peer {
 	u_int8_t			 trusted;
 	int				 lasterror;
 	int				 senderrors;
+	u_int16_t			 port;
+	u_int8_t			 ib_port;
+	u_int8_t			 has_lladdr;
+	uint64_t			 experiment_sequence;
+	struct ntp_timestamp		 experiment_t1;
 };
 
 struct ntp_sensor {
@@ -372,7 +412,14 @@ int	ntp_sendmsg(int, struct sockaddr *, struct ntp_msg *);
 
 /* server.c */
 int	setup_listeners(struct servent *, struct ntpd_conf *, u_int *);
-int	server_dispatch(int, struct ntpd_conf *);
+int	server_dispatch(struct listen_addr *, struct ntpd_conf *);
+int	server_prepare_reply(struct sockaddr *, const void *, ssize_t,
+	    const struct ntp_timestamp *, struct ntpd_conf *, struct ntp_msg *,
+	    struct ntp_server_exchange *);
+int	server_submit_reply(enum ntp_transport, struct ntp_msg *,
+	    struct ntp_server_exchange *);
+void	server_reply_submitted(const struct ntp_msg *,
+	    struct ntp_server_exchange *);
 
 /* client.c */
 int	client_peer_init(struct ntp_peer *);
@@ -380,8 +427,41 @@ int	client_addr_init(struct ntp_peer *);
 int	client_nextaddr(struct ntp_peer *);
 int	client_query(struct ntp_peer *);
 int	client_dispatch(struct ntp_peer *, u_int8_t, u_int8_t);
+int	client_dispatch_packet(struct ntp_peer *, const void *, ssize_t,
+	    const struct ntp_timestamp *, u_int8_t, u_int8_t);
 void	client_log_error(struct ntp_peer *, const char *, int);
 void	set_next(struct ntp_peer *, time_t);
+
+/* transport.c */
+int	 transport_init(struct ntpd_conf *, struct servent *);
+int	 transport_restart(struct ntpd_conf *);
+void	 transport_close(struct ntpd_conf *);
+int	 transport_client_send(struct ntp_peer *, const struct ntp_msg *);
+int	 transport_client_dispatch(struct ntp_peer *, u_int8_t, u_int8_t);
+void	 transport_client_reset(struct ntp_peer *);
+int	 transport_server_dispatch(struct listen_addr *, struct ntpd_conf *);
+
+/* experiment.c */
+int	 experiment_init(void);
+void	 experiment_close(void);
+int	 experiment_enabled(void);
+int	 experiment_reference(void);
+int	 experiment_no_discipline(void);
+time_t	 experiment_interval(time_t);
+time_t	 experiment_timeout(time_t);
+void	 experiment_timestamp(struct ntp_timestamp *, int);
+void	 experiment_query_begin(struct ntp_peer *);
+void	 experiment_mark_t1(struct ntp_peer *);
+void	 experiment_log_sample(struct ntp_peer *, const struct ntp_msg *,
+	    const struct ntp_timestamp *, int, const char *, double, double);
+void	 experiment_log_timeout(struct ntp_peer *);
+void	 experiment_server_begin(struct ntp_server_exchange *,
+	    const struct ntp_msg *, const struct ntp_timestamp *);
+void	 experiment_server_submit(struct ntp_server_exchange *,
+	    const struct ntp_msg *, const struct ntp_timestamp *);
+int	 experiment_drop_packet(enum ntp_transport, const char *, uint64_t);
+void	 experiment_log_transport(enum ntp_transport, const char *,
+	    const char *, uint64_t);
 
 /* constraint.c */
 void	 constraint_add(struct constraint *);
@@ -441,4 +521,3 @@ void			 build_show_peer(struct ctl_show_peer *,
 			     struct ntp_peer *);
 void			 build_show_sensor(struct ctl_show_sensor *,
 			     struct ntp_sensor *);
-

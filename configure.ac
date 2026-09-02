@@ -41,6 +41,31 @@ CHECK_OS_OPTIONS
 
 CHECK_CRYPTO_COMPAT
 
+AC_ARG_ENABLE([rdma],
+	AS_HELP_STRING([--disable-rdma],
+		[Disable RDMA and raw userspace transports]))
+
+have_rdma=no
+RDMA_LIBS=
+AS_IF([test "x$enable_rdma" != xno], [
+	AC_CHECK_HEADERS([infiniband/verbs.h sys/epoll.h])
+	AS_IF([test "x$ac_cv_header_infiniband_verbs_h" = xyes -a \
+	    "x$ac_cv_header_sys_epoll_h" = xyes], [
+		saved_LIBS="$LIBS"
+		AC_CHECK_LIB([ibverbs], [ibv_get_device_list],
+		    [have_rdma=yes], [have_rdma=no])
+		LIBS="$saved_LIBS"
+	])
+])
+AS_IF([test "x$enable_rdma" = xyes -a "x$have_rdma" != xyes], [
+	AC_MSG_ERROR([RDMA support requested but libibverbs or epoll is unavailable])
+])
+AS_IF([test "x$have_rdma" = xyes], [
+	AC_DEFINE([HAVE_RDMA], [1], [Define if RDMA transports are available])
+	RDMA_LIBS="-libverbs"
+])
+AC_SUBST([RDMA_LIBS])
+
 # check functions that are expected to be in libc
 AC_CHECK_FUNCS([asprintf closefrom daemon freezero memmem poll reallocarray recallocarray])
 AC_CHECK_FUNCS([setproctitle setgroups])

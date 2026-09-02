@@ -130,6 +130,14 @@ setup_listeners(struct servent *se, struct ntpd_conf *lconf, u_int *cnt)
 		    log_sockaddr((struct sockaddr *)&la->sa),
 		    print_rtable(la->rtable));
 
+		if (la->transport != NTP_TRANSPORT_UDP) {
+			if (la->fd == -1)
+				fatalx("transport listener was not initialized");
+			new_cnt++;
+			la = TAILQ_NEXT(la, entry);
+			continue;
+		}
+
 		if ((la->fd = socket(la->sa.ss_family, SOCK_DGRAM, 0)) == -1)
 			fatal("socket");
 
@@ -171,50 +179,100 @@ setup_listeners(struct servent *se, struct ntpd_conf *lconf, u_int *cnt)
 }
 
 int
-server_dispatch(int fd, struct ntpd_conf *lconf)
+server_dispatch(struct listen_addr *la, struct ntpd_conf *lconf)
 {
 	ssize_t			 size;
-	double			 rectime;
 	struct sockaddr_storage	 fsa;
 	socklen_t		 fsa_len;
-	struct ntp_msg		 query, reply;
+	struct ntp_msg		 reply;
+	struct ntp_timestamp	 receive;
+	struct ntp_server_exchange exchange;
 	char			 buf[NTP_MSGSIZE];
 
+	if (la->transport != NTP_TRANSPORT_UDP)
+		return (transport_server_dispatch(la, lconf));
+
 	fsa_len = sizeof(fsa);
-	if ((size = recvfrom(fd, &buf, sizeof(buf), 0,
+	if ((size = recvfrom(la->fd, &buf, sizeof(buf), 0,
 	    (struct sockaddr *)&fsa, &fsa_len)) == -1) {
 		log_warn("recvfrom");
+		experiment_log_transport(la->transport, "socket_error",
+		    "server recvfrom", errno);
 		return (0);
 	}
 
-	rectime = gettime_corrected();
-
-	if (ntp_getmsg((struct sockaddr *)&fsa, buf, size, &query) == -1)
+	experiment_timestamp(&receive, 1);
+	if (server_prepare_reply((struct sockaddr *)&fsa, buf, size, &receive,
+	    lconf, &reply, &exchange) != 1)
+		return (0);
+	if (server_submit_reply(la->transport, &reply, &exchange))
 		return (0);
 
-	memset(&reply, 0, sizeof(reply));
+	if (ntp_sendmsg(la->fd, (struct sockaddr *)&fsa, &reply) == -1)
+		experiment_log_transport(la->transport, "socket_error",
+		    "server sendto", errno);
+	server_reply_submitted(&reply, &exchange);
+	return (0);
+}
+
+int
+server_prepare_reply(struct sockaddr *sa, const void *buf, ssize_t size,
+    const struct ntp_timestamp *receive, struct ntpd_conf *lconf,
+    struct ntp_msg *reply, struct ntp_server_exchange *exchange)
+{
+	struct ntp_msg	query;
+
+	if (ntp_getmsg(sa, (char *)buf, size, &query) == -1)
+		return (0);
+	experiment_server_begin(exchange, &query, receive);
+
+	memset(reply, 0, sizeof(*reply));
 	if (lconf->status.synced)
-		reply.status = lconf->status.leap;
+		reply->status = lconf->status.leap;
 	else
-		reply.status = LI_ALARM;
-	reply.status |= (query.status & VERSIONMASK);
+		reply->status = LI_ALARM;
+	reply->status |= (query.status & VERSIONMASK);
 	if ((query.status & MODEMASK) == MODE_CLIENT)
-		reply.status |= MODE_SERVER;
+		reply->status |= MODE_SERVER;
 	else if ((query.status & MODEMASK) == MODE_SYM_ACT)
-		reply.status |= MODE_SYM_PAS;
+		reply->status |= MODE_SYM_PAS;
 	else /* ignore packets of different type (e.g. bcast) */
 		return (0);
 
-	reply.stratum =	lconf->status.stratum;
-	reply.ppoll = query.ppoll;
-	reply.precision = lconf->status.precision;
-	reply.rectime = d_to_lfp(rectime);
-	reply.reftime = d_to_lfp(lconf->status.reftime);
-	reply.xmttime = d_to_lfp(gettime_corrected());
-	reply.orgtime = query.xmttime;
-	reply.rootdelay = d_to_sfp(lconf->status.rootdelay);
-	reply.refid = lconf->status.refid;
+	reply->stratum = lconf->status.stratum;
+	reply->ppoll = query.ppoll;
+	reply->precision = lconf->status.precision;
+	reply->rectime = d_to_lfp(receive->ntp);
+	reply->reftime = d_to_lfp(lconf->status.reftime);
+	reply->orgtime = query.xmttime;
+	reply->rootdelay = d_to_sfp(lconf->status.rootdelay);
+	reply->refid = lconf->status.refid;
 
-	ntp_sendmsg(fd, (struct sockaddr *)&fsa, &reply);
+	return (1);
+}
+
+int
+server_submit_reply(enum ntp_transport transport, struct ntp_msg *reply,
+    struct ntp_server_exchange *exchange)
+{
+	/* Perform experiment controls before taking T3.  For non-dropped
+	 * packets, only encoding the timestamp remains before send/ibv_post_send.
+	 */
+	if (experiment_drop_packet(transport, "server_tx",
+	    exchange->sequence)) {
+		experiment_timestamp(&exchange->transmit, 1);
+		reply->xmttime = d_to_lfp(exchange->transmit.ntp);
+		experiment_server_submit(exchange, reply, &exchange->transmit);
+		return (1);
+	}
+	experiment_timestamp(&exchange->transmit, 1);
+	reply->xmttime = d_to_lfp(exchange->transmit.ntp);
 	return (0);
+}
+
+void
+server_reply_submitted(const struct ntp_msg *reply,
+    struct ntp_server_exchange *exchange)
+{
+	experiment_server_submit(exchange, reply, &exchange->transmit);
 }

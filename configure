@@ -701,6 +701,7 @@ HAVE_ADJTIMEX_FALSE
 HAVE_ADJTIMEX_TRUE
 HAVE_ADJFREQ_FALSE
 HAVE_ADJFREQ_TRUE
+RDMA_LIBS
 HAVE_TIMINGSAFE_MEMCMP_FALSE
 HAVE_TIMINGSAFE_MEMCMP_TRUE
 HAVE_TIMINGSAFE_BCMP_FALSE
@@ -868,6 +869,7 @@ with_sysroot
 enable_libtool_lock
 enable_hardening
 enable_windows_ssp
+enable_rdma
 enable_https_constraint
 with_privsep_user
 with_cacert
@@ -1524,6 +1526,7 @@ Optional Features:
                           exploits
   --enable-windows-ssp    Enable building the stack smashing protection on
                           Windows. This currently distributing libssp-0.dll.
+  --disable-rdma          Disable RDMA and raw userspace transports
   --disable-https-constraint
                           Disable HTTPS Constraint Functionality
 
@@ -13497,6 +13500,109 @@ then :
 
 fi
 
+
+
+# Check whether --enable-rdma was given.
+if test ${enable_rdma+y}
+then :
+  enableval=$enable_rdma;
+fi
+
+
+have_rdma=no
+RDMA_LIBS=
+if test "x$enable_rdma" != xno
+then :
+
+	ac_fn_c_check_header_compile "$LINENO" "infiniband/verbs.h" "ac_cv_header_infiniband_verbs_h" "$ac_includes_default"
+if test "x$ac_cv_header_infiniband_verbs_h" = xyes
+then :
+  printf "%s\n" "#define HAVE_INFINIBAND_VERBS_H 1" >>confdefs.h
+
+fi
+ac_fn_c_check_header_compile "$LINENO" "sys/epoll.h" "ac_cv_header_sys_epoll_h" "$ac_includes_default"
+if test "x$ac_cv_header_sys_epoll_h" = xyes
+then :
+  printf "%s\n" "#define HAVE_SYS_EPOLL_H 1" >>confdefs.h
+
+fi
+
+	if test "x$ac_cv_header_infiniband_verbs_h" = xyes -a \
+	    "x$ac_cv_header_sys_epoll_h" = xyes
+then :
+
+		saved_LIBS="$LIBS"
+		{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for ibv_get_device_list in -libverbs" >&5
+printf %s "checking for ibv_get_device_list in -libverbs... " >&6; }
+if test ${ac_cv_lib_ibverbs_ibv_get_device_list+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) ac_check_lib_save_LIBS=$LIBS
+LIBS="-libverbs  $LIBS"
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.
+   The 'extern "C"' is for builds by C++ compilers;
+   although this is not generally supported in C code supporting it here
+   has little cost and some practical benefit (sr 110532).  */
+#ifdef __cplusplus
+extern "C"
+#endif
+char ibv_get_device_list (void);
+int
+main (void)
+{
+return ibv_get_device_list ();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"
+then :
+  ac_cv_lib_ibverbs_ibv_get_device_list=yes
+else case e in #(
+  e) ac_cv_lib_ibverbs_ibv_get_device_list=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam \
+    conftest$ac_exeext conftest.$ac_ext
+LIBS=$ac_check_lib_save_LIBS ;;
+esac
+fi
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $ac_cv_lib_ibverbs_ibv_get_device_list" >&5
+printf "%s\n" "$ac_cv_lib_ibverbs_ibv_get_device_list" >&6; }
+if test "x$ac_cv_lib_ibverbs_ibv_get_device_list" = xyes
+then :
+  have_rdma=yes
+else case e in #(
+  e) have_rdma=no ;;
+esac
+fi
+
+		LIBS="$saved_LIBS"
+
+fi
+
+fi
+if test "x$enable_rdma" = xyes -a "x$have_rdma" != xyes
+then :
+
+	as_fn_error $? "RDMA support requested but libibverbs or epoll is unavailable" "$LINENO" 5
+
+fi
+if test "x$have_rdma" = xyes
+then :
+
+
+printf "%s\n" "#define HAVE_RDMA 1" >>confdefs.h
+
+	RDMA_LIBS="-libverbs"
+
+fi
 
 
 # check functions that are expected to be in libc

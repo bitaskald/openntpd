@@ -1,0 +1,109 @@
+{
+  "ib40": {
+    "client": {
+      "driver": true,
+      "ip": true,
+      "link_layer": true,
+      "numa": true,
+      "pci_address": true,
+      "pci_id": true,
+      "rdma_active": true,
+      "rdma_device": true,
+      "rdma_pci": true,
+      "route": true,
+      "speed_mbps": true
+    },
+    "hardware_note": "The installed PCI 15b3:1011 adapter identifies as MT27600 Connect-IB; the config explicitly maps the requested ConnectX-3-labelled ib40 path to this sole active 40Gb InfiniBand pair.",
+    "reference": {
+      "driver": true,
+      "ip": true,
+      "link_layer": true,
+      "numa": true,
+      "pci_address": true,
+      "pci_id": true,
+      "rdma_active": true,
+      "rdma_device": true,
+      "rdma_pci": true,
+      "route": true,
+      "speed_mbps": true
+    }
+  },
+  "udp10": {
+    "client": {
+      "driver": true,
+      "ip": true,
+      "numa": true,
+      "pci_address": true,
+      "pci_id": true,
+      "route": true,
+      "speed_mbps": true
+    },
+    "reference": {
+      "driver": true,
+      "ip": true,
+      "numa": true,
+      "pci_address": true,
+      "pci_id": true,
+      "route": true,
+      "speed_mbps": true
+    }
+  },
+  "udp100": {
+    "client": {
+      "driver": true,
+      "ip": true,
+      "link_layer": true,
+      "numa": true,
+      "pci_address": true,
+      "pci_id": true,
+      "rdma_active": true,
+      "rdma_device": true,
+      "rdma_pci": true,
+      "route": true,
+      "speed_mbps": true
+    },
+    "reference": {
+      "driver": true,
+      "ip": true,
+      "link_layer": true,
+      "numa": true,
+      "pci_address": true,
+      "pci_id": true,
+      "rdma_active": true,
+      "rdma_device": true,
+      "rdma_pci": true,
+      "route": true,
+      "speed_mbps": true
+    }
+  },
+  "uudp100": {
+    "client": {
+      "driver": true,
+      "ip": true,
+      "link_layer": true,
+      "mac": true,
+      "numa": true,
+      "pci_address": true,
+      "pci_id": true,
+      "rdma_active": true,
+      "rdma_device": true,
+      "rdma_pci": true,
+      "route": true,
+      "speed_mbps": true
+    },
+    "reference": {
+      "driver": true,
+      "ip": true,
+      "link_layer": true,
+      "mac": true,
+      "numa": true,
+      "pci_address": true,
+      "pci_id": true,
+      "rdma_active": true,
+      "rdma_device": true,
+      "rdma_pci": true,
+      "route": true,
+      "speed_mbps": true
+    }
+  }
+}

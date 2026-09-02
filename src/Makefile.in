@@ -134,19 +134,21 @@ am__installdirs = "$(DESTDIR)$(sbindir)" "$(DESTDIR)$(man5dir)" \
 	"$(DESTDIR)$(man8dir)"
 PROGRAMS = $(sbin_PROGRAMS)
 am__ntpd_SOURCES_DIST = client.c config.c constraint.c \
-	constraint-disabled.c control.c log.c log.h ntp.c ntp.h \
-	ntp_dns.c ntp_msg.c ntpd.c ntpd.h parse.y sensors.c \
-	fake-sensors.c server.c util.c
+	constraint-disabled.c control.c experiment.c log.c log.h ntp.c \
+	ntp.h ntp_dns.c ntp_msg.c ntpd.c ntpd.h parse.y sensors.c \
+	fake-sensors.c transport.c server.c util.c
 @HAVE_LIBTLS_TRUE@am__objects_1 = ntpd-constraint.$(OBJEXT)
 @HAVE_LIBTLS_FALSE@am__objects_2 = ntpd-constraint-disabled.$(OBJEXT)
 @HAVE_SENSORS_TRUE@am__objects_3 = ntpd-sensors.$(OBJEXT)
 @HAVE_SENSORS_FALSE@am__objects_4 = ntpd-fake-sensors.$(OBJEXT)
 am_ntpd_OBJECTS = ntpd-client.$(OBJEXT) ntpd-config.$(OBJEXT) \
 	$(am__objects_1) $(am__objects_2) ntpd-control.$(OBJEXT) \
-	ntpd-log.$(OBJEXT) ntpd-ntp.$(OBJEXT) ntpd-ntp_dns.$(OBJEXT) \
+	ntpd-experiment.$(OBJEXT) ntpd-log.$(OBJEXT) \
+	ntpd-ntp.$(OBJEXT) ntpd-ntp_dns.$(OBJEXT) \
 	ntpd-ntp_msg.$(OBJEXT) ntpd-ntpd.$(OBJEXT) \
 	ntpd-parse.$(OBJEXT) $(am__objects_3) $(am__objects_4) \
-	ntpd-server.$(OBJEXT) ntpd-util.$(OBJEXT)
+	ntpd-transport.$(OBJEXT) ntpd-server.$(OBJEXT) \
+	ntpd-util.$(OBJEXT)
 ntpd_OBJECTS = $(am_ntpd_OBJECTS)
 am__DEPENDENCIES_1 =
 ntpd_DEPENDENCIES = $(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
@@ -177,11 +179,13 @@ am__depfiles_remade = ./$(DEPDIR)/ntpd-client.Po \
 	./$(DEPDIR)/ntpd-config.Po \
 	./$(DEPDIR)/ntpd-constraint-disabled.Po \
 	./$(DEPDIR)/ntpd-constraint.Po ./$(DEPDIR)/ntpd-control.Po \
+	./$(DEPDIR)/ntpd-experiment.Po \
 	./$(DEPDIR)/ntpd-fake-sensors.Po ./$(DEPDIR)/ntpd-log.Po \
 	./$(DEPDIR)/ntpd-ntp.Po ./$(DEPDIR)/ntpd-ntp_dns.Po \
 	./$(DEPDIR)/ntpd-ntp_msg.Po ./$(DEPDIR)/ntpd-ntpd.Po \
 	./$(DEPDIR)/ntpd-parse.Po ./$(DEPDIR)/ntpd-sensors.Po \
-	./$(DEPDIR)/ntpd-server.Po ./$(DEPDIR)/ntpd-util.Po
+	./$(DEPDIR)/ntpd-server.Po ./$(DEPDIR)/ntpd-transport.Po \
+	./$(DEPDIR)/ntpd-util.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -330,6 +334,7 @@ PLATFORM_LDADD = @PLATFORM_LDADD@
 PRIVSEP_USER = @PRIVSEP_USER@
 PROG_LDADD = @PROG_LDADD@
 RANLIB = @RANLIB@
+RDMA_LIBS = @RDMA_LIBS@
 SED = @SED@
 SET_MAKE = @SET_MAKE@
 SHELL = @SHELL@
@@ -406,11 +411,12 @@ EXTRA_DIST = ntpctl.8.in ntpd.8.in ntpd.conf.5.in
 ntpd_CFLAGS = $(CFLAGS) -DSYSCONFDIR=\"$(sysconfdir)\" \
 	-DLOCALSTATEDIR=\"$(localstatedir)\" \
 	-DRUNSTATEDIR=\"$(runstatedir)\"
-ntpd_LDADD = $(PLATFORM_LDADD) $(PROG_LDADD) -lm \
+ntpd_LDADD = $(PLATFORM_LDADD) $(PROG_LDADD) @RDMA_LIBS@ -lm \
 	$(top_builddir)/compat/libcompat.la $(am__append_1)
 ntpd_SOURCES = client.c config.c $(am__append_2) $(am__append_3) \
-	control.c log.c log.h ntp.c ntp.h ntp_dns.c ntp_msg.c ntpd.c \
-	ntpd.h parse.y $(am__append_4) $(am__append_5) server.c util.c
+	control.c experiment.c log.c log.h ntp.c ntp.h ntp_dns.c \
+	ntp_msg.c ntpd.c ntpd.h parse.y $(am__append_4) \
+	$(am__append_5) transport.c server.c util.c
 all: all-am
 
 .SUFFIXES:
@@ -504,6 +510,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ntpd-constraint-disabled.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ntpd-constraint.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ntpd-control.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ntpd-experiment.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ntpd-fake-sensors.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ntpd-log.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ntpd-ntp.Po@am__quote@ # am--include-marker
@@ -513,6 +520,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ntpd-parse.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ntpd-sensors.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ntpd-server.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ntpd-transport.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ntpd-util.Po@am__quote@ # am--include-marker
 
 $(am__depfiles_remade):
@@ -614,6 +622,20 @@ ntpd-control.obj: control.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='control.c' object='ntpd-control.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(ntpd_CFLAGS) $(CFLAGS) -c -o ntpd-control.obj `if test -f 'control.c'; then $(CYGPATH_W) 'control.c'; else $(CYGPATH_W) '$(srcdir)/control.c'; fi`
+
+ntpd-experiment.o: experiment.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(ntpd_CFLAGS) $(CFLAGS) -MT ntpd-experiment.o -MD -MP -MF $(DEPDIR)/ntpd-experiment.Tpo -c -o ntpd-experiment.o `test -f 'experiment.c' || echo '$(srcdir)/'`experiment.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/ntpd-experiment.Tpo $(DEPDIR)/ntpd-experiment.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='experiment.c' object='ntpd-experiment.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(ntpd_CFLAGS) $(CFLAGS) -c -o ntpd-experiment.o `test -f 'experiment.c' || echo '$(srcdir)/'`experiment.c
+
+ntpd-experiment.obj: experiment.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(ntpd_CFLAGS) $(CFLAGS) -MT ntpd-experiment.obj -MD -MP -MF $(DEPDIR)/ntpd-experiment.Tpo -c -o ntpd-experiment.obj `if test -f 'experiment.c'; then $(CYGPATH_W) 'experiment.c'; else $(CYGPATH_W) '$(srcdir)/experiment.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/ntpd-experiment.Tpo $(DEPDIR)/ntpd-experiment.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='experiment.c' object='ntpd-experiment.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(ntpd_CFLAGS) $(CFLAGS) -c -o ntpd-experiment.obj `if test -f 'experiment.c'; then $(CYGPATH_W) 'experiment.c'; else $(CYGPATH_W) '$(srcdir)/experiment.c'; fi`
 
 ntpd-log.o: log.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(ntpd_CFLAGS) $(CFLAGS) -MT ntpd-log.o -MD -MP -MF $(DEPDIR)/ntpd-log.Tpo -c -o ntpd-log.o `test -f 'log.c' || echo '$(srcdir)/'`log.c
@@ -726,6 +748,20 @@ ntpd-fake-sensors.obj: fake-sensors.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='fake-sensors.c' object='ntpd-fake-sensors.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(ntpd_CFLAGS) $(CFLAGS) -c -o ntpd-fake-sensors.obj `if test -f 'fake-sensors.c'; then $(CYGPATH_W) 'fake-sensors.c'; else $(CYGPATH_W) '$(srcdir)/fake-sensors.c'; fi`
+
+ntpd-transport.o: transport.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(ntpd_CFLAGS) $(CFLAGS) -MT ntpd-transport.o -MD -MP -MF $(DEPDIR)/ntpd-transport.Tpo -c -o ntpd-transport.o `test -f 'transport.c' || echo '$(srcdir)/'`transport.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/ntpd-transport.Tpo $(DEPDIR)/ntpd-transport.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='transport.c' object='ntpd-transport.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(ntpd_CFLAGS) $(CFLAGS) -c -o ntpd-transport.o `test -f 'transport.c' || echo '$(srcdir)/'`transport.c
+
+ntpd-transport.obj: transport.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(ntpd_CFLAGS) $(CFLAGS) -MT ntpd-transport.obj -MD -MP -MF $(DEPDIR)/ntpd-transport.Tpo -c -o ntpd-transport.obj `if test -f 'transport.c'; then $(CYGPATH_W) 'transport.c'; else $(CYGPATH_W) '$(srcdir)/transport.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/ntpd-transport.Tpo $(DEPDIR)/ntpd-transport.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='transport.c' object='ntpd-transport.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(ntpd_CFLAGS) $(CFLAGS) -c -o ntpd-transport.obj `if test -f 'transport.c'; then $(CYGPATH_W) 'transport.c'; else $(CYGPATH_W) '$(srcdir)/transport.c'; fi`
 
 ntpd-server.o: server.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(ntpd_CFLAGS) $(CFLAGS) -MT ntpd-server.o -MD -MP -MF $(DEPDIR)/ntpd-server.Tpo -c -o ntpd-server.o `test -f 'server.c' || echo '$(srcdir)/'`server.c
@@ -985,6 +1021,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/ntpd-constraint-disabled.Po
 	-rm -f ./$(DEPDIR)/ntpd-constraint.Po
 	-rm -f ./$(DEPDIR)/ntpd-control.Po
+	-rm -f ./$(DEPDIR)/ntpd-experiment.Po
 	-rm -f ./$(DEPDIR)/ntpd-fake-sensors.Po
 	-rm -f ./$(DEPDIR)/ntpd-log.Po
 	-rm -f ./$(DEPDIR)/ntpd-ntp.Po
@@ -994,6 +1031,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/ntpd-parse.Po
 	-rm -f ./$(DEPDIR)/ntpd-sensors.Po
 	-rm -f ./$(DEPDIR)/ntpd-server.Po
+	-rm -f ./$(DEPDIR)/ntpd-transport.Po
 	-rm -f ./$(DEPDIR)/ntpd-util.Po
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
@@ -1046,6 +1084,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/ntpd-constraint-disabled.Po
 	-rm -f ./$(DEPDIR)/ntpd-constraint.Po
 	-rm -f ./$(DEPDIR)/ntpd-control.Po
+	-rm -f ./$(DEPDIR)/ntpd-experiment.Po
 	-rm -f ./$(DEPDIR)/ntpd-fake-sensors.Po
 	-rm -f ./$(DEPDIR)/ntpd-log.Po
 	-rm -f ./$(DEPDIR)/ntpd-ntp.Po
@@ -1055,6 +1094,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/ntpd-parse.Po
 	-rm -f ./$(DEPDIR)/ntpd-sensors.Po
 	-rm -f ./$(DEPDIR)/ntpd-server.Po
+	-rm -f ./$(DEPDIR)/ntpd-transport.Po
 	-rm -f ./$(DEPDIR)/ntpd-util.Po
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic

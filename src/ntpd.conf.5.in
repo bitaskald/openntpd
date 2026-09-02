@@ -14,7 +14,7 @@
 .\" AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 .\" OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 .\"
-.Dd $Mdocdate: March 2 2023 $
+.Dd September 1, 2026
 .Dt NTPD.CONF 5
 .Os
 .Sh NAME
@@ -36,6 +36,10 @@ Keywords may be specified multiple times within the configuration file.
 The basic configuration options are as follows:
 .Bl -tag -width Ds
 .It Xo Ic listen on Ar address
+.Op Ic transport Ar transport
+.Op Ic device Ar device
+.Op Ic ibport Ar port-number
+.Op Ic port Ar udp-port
 .Op Ic rtable Ar table-id
 .Xc
 .Xr ntpd 8
@@ -163,6 +167,11 @@ A server with a weight of 5, for example,
 will have five times more influence on time offset calculation
 than a server with a weight of 1.
 .It Xo Ic server Ar address
+.Op Ic transport Ar transport
+.Op Ic device Ar device
+.Op Ic ibport Ar port-number
+.Op Ic lladdr Ar ethernet-address
+.Op Ic port Ar udp-port
 .Op Ic trusted
 .Op Ic weight Ar weight-value
 .Xc
@@ -188,6 +197,11 @@ To provide redundancy, it is good practice to configure multiple servers.
 In general, best accuracy is obtained by using servers that have a low
 network latency.
 .It Xo Ic servers Ar address
+.Op Ic transport Ar transport
+.Op Ic device Ar device
+.Op Ic ibport Ar port-number
+.Op Ic lladdr Ar ethernet-address
+.Op Ic port Ar udp-port
 .Op Ic trusted
 .Op Ic weight Ar weight-value
 .Xc
@@ -206,6 +220,80 @@ servers pool.ntp.org
 servers pool.ntp.org weight 5
 .Ed
 .El
+.Sh USERSPACE TRANSPORTS
+The default
+.Ar transport
+is
+.Ic udp ,
+which uses normal kernel UDP sockets.
+On Linux systems built with libibverbs,
+.Ic listen on ,
+.Ic server ,
+and
+.Ic servers
+can instead select
+.Ic rdma_ud
+or
+.Ic raw_udp .
+Verbs resources and hardware flow rules are created while
+.Xr ntpd 8
+still has root privileges and are retained after it enters its chroot and
+drops privileges.
+.Pp
+The
+.Ic device
+option names the verbs device, and
+.Ic ibport
+selects its physical port (1 by default).
+The
+.Ic port
+option selects the NTP or discovery UDP port (123 by default).
+Non-default ports are primarily useful for isolated testing.
+.Pp
+The
+.Ic rdma_ud
+transport carries each NTP payload as a native InfiniBand unreliable datagram.
+Because UD queue-pair numbers are assigned dynamically, the client first uses
+a small UDP exchange at the configured IP address and port to discover the
+server endpoint.
+The data request and reply then bypass the IP stack.
+Addresses must be numeric and should be IPoIB addresses on the selected device.
+For example:
+.Bd -literal -offset indent
+# server
+listen on 10.88.88.2 transport rdma_ud device ibp65s0
+
+# client
+query from 10.88.88.4
+server 10.88.88.2 transport rdma_ud device ibp65s0
+.Ed
+.Pp
+The
+.Ic raw_udp
+transport uses an Ethernet raw-packet verbs queue pair and hardware flow
+steering.
+Ethernet, IPv4, and UDP headers and checksums are generated and validated in
+userspace; IPv6 is not currently supported in this mode.
+A client requires
+.Ic query from
+to select its local IPv4 address and
+.Ic lladdr
+to specify the server's Ethernet address.
+The server learns each client's return address from the received frame.
+For example:
+.Bd -literal -offset indent
+# server
+listen on 10.100.0.2 transport raw_udp device rocep68s0
+
+# client
+query from 10.100.0.1
+server 10.100.0.2 transport raw_udp device rocep68s0 \
+    lladdr 0c:42:a1:22:e4:b6
+.Ed
+.Pp
+Unlike normal UDP, both userspace transports require direct access to the
+specified RDMA device and are intended for hosts on the same InfiniBand or
+Ethernet fabric.
 .Sh CONSTRAINTS
 .Xr ntpd 8
 can be configured to query the

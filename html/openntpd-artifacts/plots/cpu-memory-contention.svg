@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
+<rect width="100%" height="100%" fill="white"/>
+<text x="500.0" y="30" text-anchor="middle" font-size="20">CPU/memory contention comparison</text>
+<line x1="90" y1="545" x2="970" y2="545" stroke="#333"/>
+<line x1="90" y1="55" x2="90" y2="545" stroke="#333"/>
+<text x="90.0" y="567" text-anchor="middle" font-size="11">-0.06</text>
+<text x="82" y="549.0" text-anchor="end" font-size="11">-18.9</text>
+<text x="266.0" y="567" text-anchor="middle" font-size="11">0.364</text>
+<text x="82" y="451.0" text-anchor="end" font-size="11">92.9</text>
+<text x="442.0" y="567" text-anchor="middle" font-size="11">0.788</text>
+<text x="82" y="353.0" text-anchor="end" font-size="11">205</text>
+<text x="618.0" y="567" text-anchor="middle" font-size="11">1.21</text>
+<text x="82" y="255.0" text-anchor="end" font-size="11">317</text>
+<text x="794.0" y="567" text-anchor="middle" font-size="11">1.64</text>
+<text x="82" y="157.0" text-anchor="end" font-size="11">428</text>
+<text x="970.0" y="567" text-anchor="middle" font-size="11">2.06</text>
+<text x="82" y="59.0" text-anchor="end" font-size="11">540</text>
+<text x="500.0" y="600" text-anchor="middle">condition (0 idle, 1 unrelated, 2 NIC NUMA)</text>
+<text x="20" y="310.0" text-anchor="middle" transform="rotate(-90 20 310.0)">RMS offset-estimator residual (µs)</text>
+<circle cx="114.91" cy="460.88" r="2" fill="#4c78a8" opacity="0.55"/>
+<circle cx="945.09" cy="474.86" r="2" fill="#4c78a8" opacity="0.55"/>
+<circle cx="530.00" cy="461.39" r="2" fill="#4c78a8" opacity="0.55"/>
+<circle cx="114.91" cy="502.42" r="2" fill="#4c78a8" opacity="0.55"/>
+<circle cx="945.09" cy="484.10" r="2" fill="#4c78a8" opacity="0.55"/>
+<circle cx="530.00" cy="465.53" r="2" fill="#4c78a8" opacity="0.55"/>
+<circle cx="114.91" cy="329.07" r="2" fill="#4c78a8" opacity="0.55"/>
+<circle cx="945.09" cy="518.65" r="2" fill="#4c78a8" opacity="0.55"/>
+<circle cx="530.00" cy="522.73" r="2" fill="#4c78a8" opacity="0.55"/>
+<line x1="840" y1="73" x2="862" y2="73" stroke="#4c78a8" stroke-width="3"/>
+<text x="868" y="77" font-size="12">udp10</text>
+<circle cx="114.91" cy="463.02" r="2" fill="#f58518" opacity="0.55"/>
+<circle cx="945.09" cy="470.22" r="2" fill="#f58518" opacity="0.55"/>
+<circle cx="530.00" cy="467.25" r="2" fill="#f58518" opacity="0.55"/>
+<circle cx="114.91" cy="455.11" r="2" fill="#f58518" opacity="0.55"/>
+<circle cx="945.09" cy="464.75" r="2" fill="#f58518" opacity="0.55"/>
+<circle cx="530.00" cy="456.52" r="2" fill="#f58518" opacity="0.55"/>
+<circle cx="114.91" cy="522.37" r="2" fill="#f58518" opacity="0.55"/>
+<circle cx="945.09" cy="328.89" r="2" fill="#f58518" opacity="0.55"/>
+<circle cx="530.00" cy="77.27" r="2" fill="#f58518" opacity="0.55"/>
+<line x1="840" y1="93" x2="862" y2="93" stroke="#f58518" stroke-width="3"/>
+<text x="868" y="97" font-size="12">udp100</text>
+<circle cx="114.91" cy="474.40" r="2" fill="#54a24b" opacity="0.55"/>
+<circle cx="945.09" cy="483.60" r="2" fill="#54a24b" opacity="0.55"/>
+<circle cx="530.00" cy="466.03" r="2" fill="#54a24b" opacity="0.55"/>
+<circle cx="114.91" cy="485.98" r="2" fill="#54a24b" opacity="0.55"/>
+<circle cx="945.09" cy="479.60" r="2" fill="#54a24b" opacity="0.55"/>
+<circle cx="530.00" cy="475.42" r="2" fill="#54a24b" opacity="0.55"/>
+<circle cx="114.91" cy="515.73" r="2" fill="#54a24b" opacity="0.55"/>
+<circle cx="945.09" cy="265.42" r="2" fill="#54a24b" opacity="0.55"/>
+<circle cx="530.00" cy="246.73" r="2" fill="#54a24b" opacity="0.55"/>
+<line x1="840" y1="113" x2="862" y2="113" stroke="#54a24b" stroke-width="3"/>
+<text x="868" y="117" font-size="12">uudp100</text>
+<circle cx="114.91" cy="455.53" r="2" fill="#e45756" opacity="0.55"/>
+<circle cx="945.09" cy="473.50" r="2" fill="#e45756" opacity="0.55"/>
+<circle cx="530.00" cy="486.30" r="2" fill="#e45756" opacity="0.55"/>
+<circle cx="114.91" cy="468.44" r="2" fill="#e45756" opacity="0.55"/>
+<circle cx="945.09" cy="486.87" r="2" fill="#e45756" opacity="0.55"/>
+<circle cx="530.00" cy="514.62" r="2" fill="#e45756" opacity="0.55"/>
+<circle cx="114.91" cy="205.95" r="2" fill="#e45756" opacity="0.55"/>
+<circle cx="945.09" cy="245.28" r="2" fill="#e45756" opacity="0.55"/>
+<circle cx="530.00" cy="259.38" r="2" fill="#e45756" opacity="0.55"/>
+<line x1="840" y1="133" x2="862" y2="133" stroke="#e45756" stroke-width="3"/>
+<text x="868" y="137" font-size="12">ib40</text>
+</svg>

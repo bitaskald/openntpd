@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenNTPD Verbs 传输层｜用户态 UDP 与 RDMA UD</title>
+  <meta name="description" content="一个实验性 OpenNTPD 补丁集：在不复制 NTP 实现的前提下，加入 raw-packet verbs 用户态 UDP 与原生 InfiniBand RDMA 不可靠数据报。">
+  <meta name="theme-color" content="#11130f">
+  <link rel="canonical" href="index.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="OpenNTPD 的 raw-packet verbs 与 RDMA UD 传输层">
+  <meta property="og:description" content="两个内核旁路后端，共用同一套 NTP 解析、过滤、选源和时钟校正逻辑。">
+  <meta property="og:image" content="../imgs/openntpd-goblin.png">
+  <meta property="og:image:alt" content="黑白 Silkie 鸡吉祥物">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Serif:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="icon" href="../imgs/openntpd-goblin.png" type="image/png" sizes="1254x1254">
+  <link rel="apple-touch-icon" href="../imgs/openntpd-goblin.png">
+  <link rel="alternate" hreflang="en" href="../index.html">
+  <link rel="alternate" hreflang="zh-CN" href="index.html">
+  <link rel="alternate" hreflang="x-default" href="../index.html">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body class="ntp-page">
+  <a class="skip-link" href="#design">跳到传输层设计</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="OpenNTPD verbs 传输层首页">
+      <strong>OpenNTPD Verbs 传输层</strong>
+      <small>用户态 UDP / InfiniBand 数据报 / 同一套 NTP 核心</small>
+    </a>
+    <nav class="nav" aria-label="项目导航">
+      <a href="#design">设计</a>
+      <a href="#raw-udp">raw_udp</a>
+      <a href="#rdma-ud">rdma_ud</a>
+      <a href="#integration">集成</a>
+      <a href="#status">状态</a>
+      <a href="#evidence">验证</a>
+      <a href="https://github.com/bitaskald/openntpd/tree/userspace-rdma-transports">源代码</a>
+      <a class="language-link" href="../index.html" hreflang="en" lang="en">English</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="ntp-hero" aria-labelledby="project-title">
+      <div class="section-shell ntp-hero-grid">
+        <div class="ntp-hero-copy">
+          <p class="eyebrow">实验性 OpenNTPD 补丁集 / Linux + libibverbs</p>
+          <h1 id="project-title">让 NTP 越过<span>内核 UDP。</span></h1>
+          <p class="ntp-deck">
+            本项目旨在面向已经部署用户态网络与 InfiniBand 的数据中心，提高
+            网络时间协议（Network Time Protocol，NTP）的同步精度与稳定性。
+            它新增两条绕过内核的传输路径：一条通过 raw-packet verbs 队列对
+            （queue pair，QP）组装标准 Ethernet、因特网协议第 4 版（IPv4）与
+            用户数据报协议（UDP）数据包；另一条使用远程直接内存访问（remote
+            direct memory access，RDMA）API，在 InfiniBand 上传送不可靠数据报
+            （unreliable datagram，UD）。两者上方仍然只有一套 NTP 核心。
+          </p>
+          <div class="ntp-actions">
+            <a class="button button-primary" href="#design">阅读架构</a>
+            <a class="button button-secondary" href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/transport.c">阅读 transport.c</a>
+          </div>
+          <p class="ntp-hero-note">
+            <span>真正绕过内核数据路径</span>
+            <span>使用不可靠数据报，不以可靠连接替代</span>
+            <span>内核 UDP 仍是默认值</span>
+          </p>
+        </div>
+        <div class="ntp-mascot-wrap" aria-label="项目吉祥物">
+          <img class="ntp-mascot" src="../imgs/openntpd-goblin.png" alt="Goblin 项目的黑白 Silkie 鸡吉祥物" width="1254" height="1254">
+          <p class="ntp-figure-label">VERBS 传输层在下。<br>一套 NTP 核心在上。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ntp-proof" aria-label="补丁不变量">
+      <div class="section-shell ntp-proof-grid">
+        <article><strong>raw_udp</strong><span>通过 <code>IBV_QPT_RAW_PACKET</code> 发送标准 Ethernet/IP/UDP</span></article>
+        <article><strong>rdma_ud</strong><span>通过 <code>IBV_QPT_UD</code> 发送原生 InfiniBand 不可靠数据报</span></article>
+        <article><strong>一套核心</strong><span>共享 NTP 解码、过滤、选源与时钟控制</span></article>
+        <article><strong>udp</strong><span>原有可移植 socket 后端保持默认且不变</span></article>
+      </div>
+    </section>
+
+    <section class="study-section study-section-white" id="design">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">设计</p>
+            <h2>两条新数据包路径，一套 NTP 实现。</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              这个补丁在 OpenNTPD 现有协议代码下方增加一个狭窄的传输边界。
+              普通 UDP 继续走原来的内核 socket 收发路径；两个 verbs 后端把同一种
+              NTP 线缆负载送入相同的客户端与服务器处理函数。
+            </p>
+            <p class="study-intro">
+              因此 NTP 消息校验、时间戳运算、样本拒绝、滤波、peer 选择和
+              discipline 策略都不会随传输层分叉。
+            </p>
+            <p class="study-intro">
+              本项目测试：在具备相应硬件的数据中心主机上，从请求与响应路径中
+              移除内核网络处理，能否减少计时样本的波动。
+            </p>
+            <div class="study-callout">
+              <strong>共享行为：</strong>传输选择只决定 NTP 数据报如何到达进程，
+              不会选择另一套时钟算法。
+            </div>
+          </div>
+        </div>
+
+        <div class="patch-stack" aria-label="OpenNTPD 传输补丁分层架构">
+          <div class="patch-layer">
+            <div class="patch-layer-name"><small>配置</small><strong>ntpd.conf</strong></div>
+            <div class="patch-node-grid patch-node-grid-three">
+              <div class="patch-node"><code>transport udp</code><span>隐含默认值</span></div>
+              <div class="patch-node patch-node-green"><code>transport raw_udp</code><span>Ethernet verbs 设备</span></div>
+              <div class="patch-node patch-node-red"><code>transport rdma_ud</code><span>InfiniBand verbs 设备</span></div>
+            </div>
+          </div>
+          <div class="patch-layer">
+            <div class="patch-layer-name"><small>共享协议</small><strong>client.c / server.c</strong></div>
+            <div class="patch-node patch-node-wide">
+              <code>ntp_getmsg → 偏移与延迟 → 滤波 → peer 选择 → 时钟校正</code>
+              <span>所有后端都走同一条路径</span>
+            </div>
+          </div>
+          <div class="patch-layer patch-layer-accent">
+            <div class="patch-layer-name"><small>传输接缝</small><strong>transport.c</strong></div>
+            <div class="patch-node-grid patch-node-grid-six">
+              <div class="patch-node"><code>init</code></div>
+              <div class="patch-node"><code>send</code></div>
+              <div class="patch-node"><code>dispatch</code></div>
+              <div class="patch-node"><code>reset</code></div>
+              <div class="patch-node"><code>restart</code></div>
+              <div class="patch-node"><code>close</code></div>
+            </div>
+          </div>
+          <div class="patch-layer">
+            <div class="patch-layer-name"><small>数据包路径</small><strong>操作系统 / libibverbs</strong></div>
+            <div class="patch-node-grid patch-node-grid-three">
+              <div class="patch-node"><code>UDP socket</code><span>内核网络栈</span></div>
+              <div class="patch-node patch-node-green"><code>RAW_PACKET QP</code><span>Ethernet 数据面</span></div>
+              <div class="patch-node patch-node-red"><code>UD QP</code><span>InfiniBand 数据面</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="study-section study-section-dark" id="raw-udp" aria-labelledby="raw-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">后端 01 / raw_udp</p>
+            <h2 id="raw-title">保留 UDP 线缆语义，绕过 UDP socket 数据路径。</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              <code>raw_udp</code> 在 Ethernet verbs 设备上创建
+              <code>IBV_QPT_RAW_PACKET</code> QP。硬件流规则只接收匹配目标
+              媒体访问控制（MAC）地址、IPv4 地址和 UDP 端口的帧；发送端在
+              用户态构造完整帧，再直接 post 到发送队列。
+            </p>
+          </div>
+        </div>
+
+        <div class="packet-strip" aria-label="用户态 UDP 帧布局">
+          <div class="packet-field packet-eth"><small>14 字节</small><strong>Ethernet</strong><span>源、目标、0x0800</span></div>
+          <div class="packet-field packet-ip"><small>20 字节</small><strong>IPv4</strong><span>禁止分片、低延迟服务、头校验和</span></div>
+          <div class="packet-field packet-udp"><small>8 字节</small><strong>UDP</strong><span>端口、长度、伪首部校验和</span></div>
+          <div class="packet-field packet-ntp"><small>48 字节</small><strong>NTP</strong><span>未改变的 OpenNTPD 消息</span></div>
+        </div>
+
+        <div class="backend-grid">
+          <article class="backend-card">
+            <p class="eyebrow">发送</p>
+            <h3>构造、校验、post。</h3>
+            <ol class="number-list">
+              <li>选择配置的本地 IPv4 地址和每个 peer 的源端口。</li>
+              <li>在 NTP 负载外写入 Ethernet、固定长度的 IPv4 与 UDP 头。</li>
+              <li>计算 IPv4 校验和及包含伪首部的 UDP 校验和。</li>
+              <li>复制到已注册 TX slot，提交带完成通知的 <code>IBV_WR_SEND</code>。</li>
+            </ol>
+          </article>
+          <article class="backend-card">
+            <p class="eyebrow">接收</p>
+            <h3>硬件筛选，软件校验。</h3>
+            <ol class="number-list">
+              <li>把匹配的 Ethernet/IPv4/UDP 帧导向 raw QP。</li>
+              <li>校验目标 MAC、EtherType、IPv4 形态、分片、长度和校验和。</li>
+              <li>客户端还要校验源 IP、源端口与源 MAC。</li>
+              <li>只把抽出的 NTP 负载交给共享 OpenNTPD 解析器。</li>
+            </ol>
+          </article>
+        </div>
+        <p class="study-note">服务器从收到的帧学习客户端返回 MAC、地址和端口；客户端必须配置 <code>query from</code> 与服务器 <code>lladdr</code>。当前后端只支持 IPv4。</p>
+      </div>
+    </section>
+
+    <section class="study-section" id="rdma-ud" aria-labelledby="rdma-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">后端 02 / rdma_ud</p>
+            <h2 id="rdma-title">原生不可靠数据报。没有 TCP/IP 外壳，也不用可靠连接（reliable connection，RC）替代。</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              <code>rdma_ud</code> 把 NTP 负载直接 post 到 InfiniBand UD QP。
+              它保留数据报丢失语义：NTP 下方没有确认、重传层、连接状态或隐藏的
+              reliable-connection 退路。
+            </p>
+          </div>
+        </div>
+
+        <div class="control-data-split">
+          <article>
+            <small>控制面 / InfiniBand 承载 IP（IP over InfiniBand，IPoIB）上的内核 UDP</small>
+            <h3>发现动态端点。</h3>
+            <p>一个小型、带版本的 <code>ONTR</code> 交换公布服务器本地标识符（LID）、QP 编号、队列密钥（QKey）和端口，因为 UD QP 编号由运行时动态分配。</p>
+          </article>
+          <div class="control-data-arrow" aria-hidden="true">→</div>
+          <article>
+            <small>数据面 / 原生 InfiniBand UD</small>
+            <h3>只承载 NTP 负载。</h3>
+            <p>客户端建立地址句柄（address handle，AH）后向发现的 QP post；服务器从每个接收 completion 取得源 QP，并建立临时回复 AH。</p>
+          </article>
+        </div>
+
+        <div class="lifecycle-grid" aria-label="RDMA 资源生命周期">
+          <article><b>01</b><h3>选择</h3><p>打开指定 verbs 设备，查询物理端口，并要求 InfiniBand 链路处于 active。</p></article>
+          <article><b>02</b><h3>分配</h3><p>建立保护域（PD）、非阻塞完成通道、共享完成队列（CQ）和 <code>IBV_QPT_UD</code> QP。</p></article>
+          <article><b>03</b><h3>注册</h3><p>注册固定接收（RX）与发送（TX）内存区域（MR）；用 <code>wr_id</code> 把每个工作请求关联到带类型的 slot。</p></article>
+          <article><b>04</b><h3>启动</h3><p>从 reset、initialization 进入 ready-to-receive（RTR）和 ready-to-send（RTS），设置随机数据包序列号（PSN），并预先 post 全部 64 个接收缓冲区。</p></article>
+          <article><b>05</b><h3>交换</h3><p>发现远端、创建 AH、post signaled send、轮询 completion，并持续补充 receive。</p></article>
+          <article><b>06</b><h3>释放</h3><p>按安全依赖顺序释放 flow、QP、AH、MR、CQ、channel、PD 与设备 context。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="study-section study-section-white" id="integration" aria-labelledby="integration-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">OpenNTPD 集成</p>
+            <h2 id="integration-title">接缝明确，而且刻意保持狭窄。</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              NTP engine 在 chroot 与降权之前创建 verbs 资源，再把 completion-channel
+              的 epoll 文件描述符交给现有事件循环。客户端和服务器只在数据包 I/O
+              边缘分支；成功收到的负载立即回到共享处理路径。
+            </p>
+          </div>
+        </div>
+
+        <div class="api-grid">
+          <article><code>transport_init()</code><p>为配置的 listener 与 peer 创建需要特权的 verbs 资源。</p></article>
+          <article><code>transport_client_send()</code><p>提交 raw frame 或 UD payload；必要时先启动端点发现。</p></article>
+          <article><code>transport_client_dispatch()</code><p>清空控制事件与 CQ，再调用公共客户端 packet processor。</p></article>
+          <article><code>transport_server_dispatch()</code><p>从 verbs 接收，并调用公共服务器回复准备路径。</p></article>
+          <article><code>transport_restart()</code><p>在 chroot 内不重新打开设备，而是在原位重置 QP。</p></article>
+          <article><code>transport_close()</code><p>有序释放 listener、peer、注册内存与 verbs 对象。</p></article>
+        </div>
+
+        <div class="study-table-wrap source-table-wrap">
+          <table class="study-table source-table">
+            <thead><tr><th>补丁表面</th><th>职责</th><th>保持共享的部分</th></tr></thead>
+            <tbody>
+              <tr><td><a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/transport.c"><code>src/transport.c</code></a></td><td>raw/UD 数据面、发现、CQ dispatch、恢复与清理</td><td>NTP 消息语义</td></tr>
+              <tr><td><a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/client.c"><code>src/client.c</code></a></td><td>在 I/O 边界选择 socket 或 verbs</td><td>校验、偏移/延迟、滤波</td></tr>
+              <tr><td><a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/server.c"><code>src/server.c</code></a></td><td>把回复准备与后端提交分离</td><td>回复字段与服务器策略</td></tr>
+              <tr><td><a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/parse.y"><code>src/parse.y</code></a></td><td>解析 <code>transport</code>、<code>device</code>、<code>ibport</code>、<code>lladdr</code></td><td>普通 peer/listener 配置</td></tr>
+              <tr><td><a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/configure.ac"><code>configure.ac</code></a></td><td>探测 epoll、verbs headers 与 libibverbs</td><td>可移植 UDP-only 构建</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="study-section study-section-dark" aria-labelledby="event-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">Completion 与恢复</p>
+            <h2 id="event-title">事件循环看到文件描述符；后端管理 queue pair。</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              每个传输 context 的 epoll 把非阻塞 verbs completion channel 与可选的
+              RDMA discovery socket 合并。代码先确认并重新 arm CQ 通知，再清空
+              completions。每个 send 都要求 completion，因此 TX slot 与临时 AH
+              都有明确的释放时刻。
+            </p>
+          </div>
+        </div>
+
+        <div class="recovery-flow">
+          <div><small>Completion</small><strong>poll CQ</strong></div><b>→</b>
+          <div><small>成功</small><strong>释放 TX / 解析 RX</strong></div><b>→</b>
+          <div><small>接收</small><strong>重新 post slot</strong></div><b>↘</b>
+          <div class="recovery-error"><small>错误</small><strong>重置并重新 arm QP</strong></div>
+        </div>
+
+        <div class="method-grid">
+          <article><h3>有界 RING</h3><p>64 个 receive slot 与 32 个 transmit slot 使用固定 2 KiB 注册 stride。发送队列耗尽会返回 <code>ENOBUFS</code> 并增加独立计数器。</p></article>
+          <article><h3>补充 RECEIVE</h3><p>每次接收完成后重新 post 对应 slot。失败会进入恢复流程，而不是让接收队列静默变小。</p></article>
+          <article><h3>QP 恢复</h3><p>发生 CQ 或处理错误时转到 RESET，清除旧 completion 与 TX ownership，返回 RTS，再 post 完整接收 ring。</p></article>
+          <article><h3>独立遥测</h3><p>CQ、post、畸形帧、repost 与 ring-overrun 错误同 OpenNTPD 样本拒绝分开记录。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="study-section" aria-labelledby="config-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">构建与配置</p>
+            <h2 id="config-title">每个 listener、每个 peer 独立选择传输层。</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              Linux 构建会探测 <code>infiniband/verbs.h</code>、
+              <code>sys/epoll.h</code> 和 libibverbs。默认自动启用；
+              <code>--enable-rdma</code> 会让缺失依赖成为配置错误，
+              <code>--disable-rdma</code> 则产生普通 UDP-only 构建。
+            </p>
+          </div>
+        </div>
+
+        <div class="code-grid">
+          <article class="code-panel">
+            <div><span>要求 verbs 支持</span><small>shell</small></div>
+            <pre><code>./configure --enable-rdma
+make
+sudo make install</code></pre>
+          </article>
+          <article class="code-panel">
+            <div><span>原生 InfiniBand UD</span><small>ntpd.conf</small></div>
+            <pre><code># reference
+listen on 10.88.88.2 transport rdma_ud \
+    device ibp65s0 ibport 1
+
+# client
+query from 10.88.88.4
+server 10.88.88.2 transport rdma_ud \
+    device ibp65s0 ibport 1</code></pre>
+          </article>
+          <article class="code-panel">
+            <div><span>用户态 Ethernet/IPv4/UDP</span><small>ntpd.conf</small></div>
+            <pre><code># reference
+listen on 10.100.0.2 transport raw_udp \
+    device rocep68s0
+
+# client
+query from 10.100.0.1
+server 10.100.0.2 transport raw_udp \
+    device rocep68s0 \
+    lladdr 0c:42:a1:22:e4:b6</code></pre>
+          </article>
+          <article class="code-panel">
+            <div><span>可移植默认值</span><small>ntpd.conf</small></div>
+            <pre><code># reference：原有内核 UDP
+listen on 10.10.0.2
+
+# client：原有内核 UDP
+server 10.10.0.2</code></pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="study-section study-section-white" id="status" aria-labelledby="status-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">支持边界</p>
+            <h2 id="status-title">当前支持范围与限制。</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              这是 OpenNTPD fork 中的研究传输层，不是上游的可移植性承诺。
+              capability 检查失败会明确终止初始化；不含 verbs 的构建保留普通 UDP，
+              并拒绝请求不可用后端的配置。
+            </p>
+          </div>
+        </div>
+
+        <div class="study-table-wrap">
+          <table class="study-table support-table">
+            <thead><tr><th>传输层</th><th>平台</th><th>链路层</th><th>寻址</th><th>当前边界</th></tr></thead>
+            <tbody>
+              <tr><td><span class="transport-key udp10"></span><code>udp</code></td><td>OpenNTPD 可移植平台</td><td>由内核选择</td><td>普通主机名/IP</td><td>未改变的默认值</td></tr>
+              <tr><td><span class="transport-key uudp100"></span><code>raw_udp</code></td><td>Linux + epoll + libibverbs</td><td>verbs Ethernet</td><td>数字 IPv4 + MAC</td><td>仅 IPv4；同一 L2 fabric</td></tr>
+              <tr><td><span class="transport-key ib40"></span><code>rdma_ud</code></td><td>Linux + epoll + libibverbs</td><td>原生 InfiniBand</td><td>用数字 IP 做 discovery</td><td>同一 IB fabric</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ul class="limitation-list patch-limitations">
+          <li><span><strong>已知恢复缺口：</strong>服务器进程完全重启后，客户端可能保留旧 UD QP 编号。我们正在研究如何使旧地址失效、重新发现服务器的新 QP，并验证自动恢复。</span></li>
+          <li><span><strong>Raw UDP 范围：</strong>IPv6、IP options、分片、路由、邻居发现与通用用户态网络栈不属于当前后端。</span></li>
+          <li><span><strong>安全模型：</strong>补丁保留 NTP 协议语义，不新增认证；直接设备访问应限制在受控 fabric。</span></li>
+          <li><span><strong>时间戳模型：</strong>所有路径使用等价的软件可见时间戳；基准实验中两个 verbs 后端均未启用硬件时间戳。</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="study-section" id="evidence" aria-labelledby="evidence-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">实现验证</p>
+            <h2 id="evidence-title">在负载、丢包、重启与时钟扰动下接受检验。</h2>
+          </div>
+          <div>
+            <p class="study-intro">
+              两个后端在同一对物理主机之间，与 10/100 GbE 内核 UDP 一起接受了三轮
+              随机顺序测试，覆盖自由运行测量、同步、CPU/网络争用、方向负载、突发、
+              时钟与频率恢复、丢包及生命周期故障。本次运行没有达到性能目标：
+              三条标称更快的路径都使对等端抖动比 10 GbE 内核 UDP 更差。
+            </p>
+          </div>
+        </div>
+
+        <div class="validation-grid">
+          <article><strong>372 / 372</strong><span>修复并重跑两个无效条件后，全部计划条件产生可分析数据</span></article>
+          <article><strong>11,276</strong><span>带唯一序列号和全精度 T1–T4 的 request 观测</span></article>
+          <article><strong>基线的 10.8 倍</strong><span>raw 用户态 UDP 的稳态对等端抖动相对于 10 GbE 内核 UDP 基线，尽管它的数据包延迟更低</span></article>
+          <article><strong>发现 1 个缺口</strong><span>RDMA UD 服务器重启后的 rediscovery 未在 24 秒窗口内恢复</span></article>
+        </div>
+        <p class="study-note">这里的对等端抖动，是 OpenNTPD 当前八样本滤波窗口内，有效偏移样本相对于最低延迟样本的均方根变化。抖动越低，送入时钟校正逻辑的输入越一致；目前仍在调查本次抖动回退的原因。<br><br>两个后端都通过共享协议代码完成了 NTP 交换；同一次运行中，三条标称更快的路径都加剧了稳态抖动，并发现 UD 重启恢复缺陷。这些数据不证明绝对协调世界时（Coordinated Universal Time，UTC）精度，也不代表其他硬件上的性能。</p>
+      </div>
+    </section>
+
+    <section class="study-section study-section-white" aria-labelledby="source-title">
+      <div class="section-shell">
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">源代码与复现</p>
+            <h2 id="source-title">源代码、配置与验证数据。</h2>
+          </div>
+          <div>
+            <p class="study-intro">仓库同时包含 daemon 补丁、配置语法、man page、双机 runner、原始观测 schema、分析器、图表与精简验证证据包。</p>
+          </div>
+        </div>
+
+        <div class="artifact-grid">
+          <a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/transport.c"><strong>传输层实现 ↗</strong><span>QP 创建、raw frame codec、UD discovery、CQ dispatch、恢复与释放。</span></a>
+          <a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/ntpd.conf.5.in"><strong>配置手册 ↗</strong><span>语法、示例、依赖、特权时序与 fabric 约束。</span></a>
+          <a href="https://github.com/bitaskald/openntpd/tree/userspace-rdma-transports"><strong>完整源代码 ↗</strong><span>OpenNTPD fork、构建集成、实验 runner 与文档。</span></a>
+          <a href="../openntpd-artifacts/manifest.json"><strong>验证 manifest ↗</strong><span>运行身份、条件有效性、校准、源码 hash、恢复历史与清理。</span></a>
+          <a href="../openntpd-artifacts/observations.csv.gz"><strong>原始观测 ↗</strong><span>四条验证路径的全精度逐交换时间记录。</span></a>
+          <a href="../openntpd-artifacts/transport-events.csv.gz"><strong>后端事件 ↗</strong><span>注入丢包、QP 恢复、socket 错误与传输遥测。</span></a>
+          <a href="../openntpd-artifacts/config.toml"><strong>验证配置 ↗</strong><span>明确设备、地址、端口、拓扑预期与负载控制。</span></a>
+          <a href="../openntpd-artifacts/topology-validation.json"><strong>拓扑记录 ↗</strong><span>接口、driver、网卡身份、速率、RDMA 设备与 link layer。</span></a>
+          <a href="../openntpd-artifacts/report.md"><strong>测量报告 ↗</strong><span>实验条件和测得的时钟偏移。</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="study-cta">
+      <div class="section-shell study-cta-grid">
+        <div>
+          <p class="eyebrow">一句话概括补丁</p>
+          <h2>两条内核旁路传输共用同一套 OpenNTPD 实现。</h2>
+        </div>
+        <div class="study-cta-links">
+          <a href="https://github.com/bitaskald/openntpd/tree/userspace-rdma-transports">浏览补丁分支 →</a>
+          <a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/transport.c">检查 transport.c →</a>
+          <a href="https://github.com/bitaskald/openntpd/blob/userspace-rdma-transports/src/ntpd.conf.5.in">阅读传输层手册 →</a>
+          <a href="../openntpd-artifacts/report.md">阅读实验报告 →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>OPENNTPD VERBS 传输层 / RAW UDP / RDMA UD / 2026</p>
+    <p>实验性 fork；内核 UDP 仍是可移植默认路径。</p>
+  </footer>
+</body>
+</html>

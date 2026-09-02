@@ -65,8 +65,11 @@ void		update_time_sync_status(int);
 volatile sig_atomic_t	 quit = 0;
 volatile sig_atomic_t	 reconfig = 0;
 volatile sig_atomic_t	 sigchld = 0;
+volatile sig_atomic_t	 restart_transport = 0;
 struct imsgbuf		*ibuf;
 int			 timeout = INFTIM;
+static int		 experiment_parent_reference;
+static pid_t		 ntp_child_pid = -1;
 
 extern u_int		 constraint_cnt;
 
@@ -89,6 +92,9 @@ sighdlr(int sig)
 		break;
 	case SIGHUP:
 		reconfig = 1;
+		break;
+	case SIGUSR1:
+		restart_transport = 1;
 		break;
 	}
 }
@@ -176,6 +182,8 @@ main(int argc, char *argv[])
 	conffile = CONFFILE;
 
 	memset(&lconf, 0, sizeof(lconf));
+	experiment_parent_reference = getenv("OPENNTPD_EXPERIMENT_REFERENCE") != NULL &&
+	    strcmp(getenv("OPENNTPD_EXPERIMENT_REFERENCE"), "1") == 0;
 
 #ifndef HAVE_SETPROCTITLE
 	/* Prepare for later setproctitle emulation */
@@ -279,7 +287,10 @@ main(int argc, char *argv[])
 
 	if (setpriority(PRIO_PROCESS, 0, -20) == -1)
 		warn("can't set priority");
-	reset_adjtime();
+	/* A reference-only experiment process must never alter butterfly's
+	 * clock, outstanding adjustment, or frequency state. */
+	if (!experiment_parent_reference)
+		reset_adjtime();
 
 	logdest = lconf.debug ? LOG_TO_STDERR : LOG_TO_SYSLOG;
 	if (!lconf.settime) {
@@ -307,14 +318,16 @@ main(int argc, char *argv[])
 	signal(SIGCHLD, sighdlr);
 
 	/* fork child process */
-	start_child(NTP_PROC_NAME, pipe_chld[1], argc0, argv0);
+	ntp_child_pid = start_child(NTP_PROC_NAME, pipe_chld[1], argc0, argv0);
 
 	log_procinit("[priv]");
-	readfreq();
+	if (!experiment_parent_reference)
+		readfreq();
 
 	signal(SIGTERM, sighdlr);
 	signal(SIGINT, sighdlr);
 	signal(SIGHUP, sighdlr);
+	signal(SIGUSR1, sighdlr);
 
 	constraint_purge();
 
@@ -401,6 +414,14 @@ main(int argc, char *argv[])
 			check_child();
 			sigchld = 0;
 		}
+		if (restart_transport) {
+			if (ntp_child_pid <= 0 || kill(ntp_child_pid, SIGUSR1) == -1) {
+				log_warn("could not forward transport restart to ntp engine");
+				quit = 1;
+			} else
+				log_info("forwarded experiment transport restart");
+			restart_transport = 0;
+		}
 	}
 
 	signal(SIGCHLD, SIG_DFL);
@@ -459,7 +480,7 @@ dispatch_imsg(struct ntpd_conf *lconf, int argc, char **argv)
 			if (imsg.hdr.len != IMSG_HEADER_SIZE + sizeof(d))
 				fatalx("invalid IMSG_ADJTIME received");
 			memcpy(&d, imsg.data, sizeof(d));
-			n = ntpd_adjtime(d);
+			n = experiment_parent_reference ? 0 : ntpd_adjtime(d);
 			if (n == -1)
 				fatalx("IMSG_ADJTIME with invalid value");
 			imsg_compose(ibuf, IMSG_ADJTIME, 0, 0, -1,
@@ -469,12 +490,13 @@ dispatch_imsg(struct ntpd_conf *lconf, int argc, char **argv)
 			if (imsg.hdr.len != IMSG_HEADER_SIZE + sizeof(d))
 				fatalx("invalid IMSG_ADJFREQ received");
 			memcpy(&d, imsg.data, sizeof(d));
-			ntpd_adjfreq(d, 1);
+			if (!experiment_parent_reference)
+				ntpd_adjfreq(d, 1);
 			break;
 		case IMSG_SETTIME:
 			if (imsg.hdr.len != IMSG_HEADER_SIZE + sizeof(d))
 				fatalx("invalid IMSG_SETTIME received");
-			if (!lconf->settime)
+			if (experiment_parent_reference || !lconf->settime)
 				break;
 			log_init(lconf->debug ? LOG_TO_STDERR : LOG_TO_SYSLOG,
 			    lconf->verbose, LOG_DAEMON);
@@ -490,7 +512,8 @@ dispatch_imsg(struct ntpd_conf *lconf, int argc, char **argv)
 			timeout = INFTIM;
 			break;
 		case IMSG_UNSYNCED:
-			update_time_sync_status(0);
+			if (!experiment_parent_reference)
+				update_time_sync_status(0);
 			break;
 		case IMSG_CONSTRAINT_QUERY:
 			priv_constraint_msg(imsg.hdr.peerid,

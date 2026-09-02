@@ -1,0 +1,29 @@
+# Experiment output is intentionally kept outside the source repository.
+/results/
+
+# Python caches.
+__pycache__/
+*.py[cod]
+
+# Autotools/configure working files and backups.
+/autom4te.cache/
+*~
+/Makefile
+/compat/Makefile
+/include/Makefile
+/src/Makefile
+/config.h
+/config.log
+/config.status
+/libtool
+/stamp-h1
+
+# Compiler and libtool output.
+*.o
+*.lo
+*.la
+.deps/
+.libs/
+/src/ntpd
+/src/ntpctl
+/experiment/clockctl

@@ -19,6 +19,7 @@
 
 #include <sys/types.h>
 #include <errno.h>
+#include <math.h>
 #include <md5.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -75,13 +76,15 @@ client_addr_init(struct ntp_peer *p)
 		case AF_INET:
 			sa_in = (struct sockaddr_in *)&h->ss;
 			if (ntohs(sa_in->sin_port) == 0)
-				sa_in->sin_port = htons(123);
+				sa_in->sin_port = htons(p->port != 0 ?
+				    p->port : 123);
 			p->state = STATE_DNS_DONE;
 			break;
 		case AF_INET6:
 			sa_in6 = (struct sockaddr_in6 *)&h->ss;
 			if (ntohs(sa_in6->sin6_port) == 0)
-				sa_in6->sin6_port = htons(123);
+				sa_in6->sin6_port = htons(p->port != 0 ?
+				    p->port : 123);
 			p->state = STATE_DNS_DONE;
 			break;
 		default:
@@ -100,8 +103,11 @@ int
 client_nextaddr(struct ntp_peer *p)
 {
 	if (p->query.fd != -1) {
-		close(p->query.fd);
-		p->query.fd = -1;
+		if (p->transport == NTP_TRANSPORT_UDP) {
+			close(p->query.fd);
+			p->query.fd = -1;
+		} else
+			transport_client_reset(p);
 	}
 
 	if (p->state == STATE_DNS_INPROGRESS)
@@ -147,7 +153,7 @@ client_query(struct ntp_peer *p)
 	if (p->state < STATE_DNS_DONE || p->addr == NULL)
 		return (-1);
 
-	if (p->query.fd == -1) {
+	if (p->transport == NTP_TRANSPORT_UDP && p->query.fd == -1) {
 		struct sockaddr *sa = (struct sockaddr *)&p->addr->ss;
 		struct sockaddr *qa4 = (struct sockaddr *)&p->query_addr4;
 		struct sockaddr *qa6 = (struct sockaddr *)&p->query_addr6;
@@ -210,18 +216,27 @@ client_query(struct ntp_peer *p)
 
 	p->query.msg.xmttime.int_partl = arc4random();
 	p->query.msg.xmttime.fractionl = arc4random();
-	p->query.xmttime = gettime();
+	experiment_query_begin(p);
 
-	if (ntp_sendmsg(p->query.fd, NULL, &p->query.msg) == -1) {
+	if (p->transport == NTP_TRANSPORT_UDP) {
+		experiment_mark_t1(p);
+		val = ntp_sendmsg(p->query.fd, NULL, &p->query.msg);
+	} else
+		val = transport_client_send(p, &p->query.msg);
+
+	if (val == -1) {
+		experiment_log_transport(p->transport, "send_error",
+		    strerror(errno), p->senderrors + 1);
+		experiment_log_sample(p, NULL, NULL, 0, "send_error", NAN, NAN);
 		p->senderrors++;
-		set_next(p, INTERVAL_QUERY_PATHETIC);
+		set_next(p, experiment_interval(INTERVAL_QUERY_PATHETIC));
 		p->trustlevel = TRUSTLEVEL_PATHETIC;
 		return (-1);
 	}
 
 	p->senderrors = 0;
 	p->state = STATE_QUERY_SENT;
-	set_deadline(p, QUERYTIME_MAX);
+	set_deadline(p, experiment_timeout(QUERYTIME_MAX));
 
 	return (0);
 }
@@ -276,7 +291,6 @@ handle_auto(uint8_t trusted, double offset)
 int
 client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
 {
-	struct ntp_msg		 msg;
 	struct msghdr		 somsg;
 	struct iovec		 iov[1];
 	struct timeval		 tv;
@@ -287,10 +301,12 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
 	} cmsgbuf;
 #ifdef SO_TIMESTAMP
 	struct cmsghdr		*cmsg;
-#endif
+	#endif
 	ssize_t			 size;
-	double			 T1, T2, T3, T4, offset, delay;
-	time_t			 interval;
+	struct ntp_timestamp	 t4;
+
+	if (p->transport != NTP_TRANSPORT_UDP)
+		return (transport_client_dispatch(p, settime, automatic));
 
 	memset(&somsg, 0, sizeof(somsg));
 	iov[0].iov_base = buf;
@@ -301,6 +317,15 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
 	somsg.msg_controllen = sizeof(cmsgbuf.buf);
 
 	if ((size = recvmsg(p->query.fd, &somsg, 0)) == -1) {
+		/*
+		 * A connected UDP socket reports an ICMP port-unreachable as
+		 * ECONNREFUSED.  Keep that observable, but distinguish the expected
+		 * consequence of a deliberately stopped peer from a local socket
+		 * failure so the experiment runner can classify it in context.
+		 */
+		experiment_log_transport(p->transport,
+		    errno == ECONNREFUSED ? "peer_unreachable" : "socket_error",
+		    "client recvmsg", errno);
 		client_log_error(p, "recvmsg", errno);
 		set_next(p, error_interval());
 		return (-1);
@@ -318,28 +343,52 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
 		return (0);
 	}
 
+	/* Equivalent software receive placement for every experiment backend. */
+	experiment_timestamp(&t4, 0);
+
 #ifdef SO_TIMESTAMP
-	T4 = getoffset();
-	for (cmsg = CMSG_FIRSTHDR(&somsg); cmsg != NULL;
-	    cmsg = CMSG_NXTHDR(&somsg, cmsg)) {
-		if (cmsg->cmsg_level == SOL_SOCKET &&
-		    cmsg->cmsg_type == SCM_TIMESTAMP) {
-			memcpy(&tv, CMSG_DATA(cmsg), sizeof(tv));
-			T4 = gettime_from_timeval(&tv);
-			break;
+	if (!experiment_enabled()) {
+		for (cmsg = CMSG_FIRSTHDR(&somsg); cmsg != NULL;
+		    cmsg = CMSG_NXTHDR(&somsg, cmsg)) {
+			if (cmsg->cmsg_level == SOL_SOCKET &&
+			    cmsg->cmsg_type == SCM_TIMESTAMP) {
+				memcpy(&tv, CMSG_DATA(cmsg), sizeof(tv));
+				t4.ntp = gettime_from_timeval(&tv);
+				t4.realtime_ns = (uint64_t)tv.tv_sec *
+				    1000000000ULL + (uint64_t)tv.tv_usec * 1000ULL;
+				break;
+			}
 		}
+		if (cmsg == NULL)
+			fatal("SCM_TIMESTAMP");
 	}
-	if (cmsg == NULL)
-		fatal("SCM_TIMESTAMP");
-#else
-	T4 = gettime_corrected();
 #endif
 
-	ntp_getmsg((struct sockaddr *)&p->addr->ss, buf, size, &msg);
+	return (client_dispatch_packet(p, buf, size, &t4, settime, automatic));
+}
+
+int
+client_dispatch_packet(struct ntp_peer *p, const void *buf, ssize_t size,
+    const struct ntp_timestamp *t4, u_int8_t settime, u_int8_t automatic)
+{
+	struct ntp_msg		 msg;
+	double			 T1, T2, T3, T4, offset, delay;
+	time_t			 interval;
+
+	T4 = t4->ntp;
+	if (ntp_getmsg((struct sockaddr *)&p->addr->ss, (char *)buf, size,
+	    &msg) == -1) {
+		experiment_log_sample(p, NULL, t4, 0, "malformed_packet",
+		    NAN, NAN);
+		return (0);
+	}
 
 	if (msg.orgtime.int_partl != p->query.msg.xmttime.int_partl ||
-	    msg.orgtime.fractionl != p->query.msg.xmttime.fractionl)
+	    msg.orgtime.fractionl != p->query.msg.xmttime.fractionl) {
+		experiment_log_sample(p, &msg, t4, 0, "originate_mismatch",
+		    NAN, NAN);
 		return (0);
+	}
 
 	if ((msg.status & LI_ALARM) == LI_ALARM || msg.stratum == 0 ||
 	    msg.stratum > NTP_MAXSTRATUM) {
@@ -357,6 +406,7 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
 		set_next(p, interval);
 		log_info("reply from %s: not synced (%s), next query %llds",
 		    log_ntp_addr(p->addr), s, (long long)interval);
+		experiment_log_sample(p, &msg, t4, 0, s, NAN, NAN);
 		return (0);
 	}
 
@@ -385,6 +435,8 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
 		log_info("reply from %s: constraint check failed",
 		    log_ntp_addr(p->addr));
 		set_next(p, error_interval());
+		experiment_log_sample(p, &msg, t4, 0, "constraint_failed",
+		    NAN, NAN);
 		return (0);
 	}
 
@@ -398,6 +450,8 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
 		    "next query %llds",
 		    log_ntp_addr(p->addr),
 		    p->reply[p->shift].delay, (long long)interval);
+		experiment_log_sample(p, &msg, t4, 0, "negative_delay",
+		    p->reply[p->shift].offset, p->reply[p->shift].delay);
 		return (0);
 	}
 	p->reply[p->shift].error = (T2 - T1) - (T3 - T4);
@@ -443,14 +497,16 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
 	delay = p->reply[p->shift].delay;
 
 	client_update(p);
-	if (settime) {
+	if (settime && !experiment_no_discipline()) {
 		if (automatic)
 			handle_auto(p->trusted, p->reply[p->shift].offset);
 		else
 			priv_settime(p->reply[p->shift].offset, "");
 	}
 
-	if (p->trustlevel < TRUSTLEVEL_PATHETIC)
+	if (experiment_enabled())
+		interval = experiment_interval(INTERVAL_QUERY_NORMAL);
+	else if (p->trustlevel < TRUSTLEVEL_PATHETIC)
 		interval = scale_interval(INTERVAL_QUERY_PATHETIC);
 	else if (p->trustlevel < TRUSTLEVEL_AGGRESSIVE)
 		interval = (conf->settime && conf->automatic) ?
@@ -462,6 +518,7 @@ client_dispatch(struct ntp_peer *p, u_int8_t settime, u_int8_t automatic)
 	log_debug("reply from %s: offset %f delay %f, "
 	    "next query %llds", log_ntp_addr(p->addr),
 	    offset, delay, (long long)interval);
+	experiment_log_sample(p, &msg, t4, 1, NULL, offset, delay);
 
 	set_next(p, interval);
 

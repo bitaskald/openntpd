@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640">
+<rect width="100%" height="100%" fill="white"/>
+<text x="500.0" y="28" text-anchor="middle" font-size="20" font-family="system-ui, sans-serif" font-weight="650">Directional load changes the estimated offset</text>
+<text x="418.5" y="51" text-anchor="middle" font-size="11" font-family="system-ui, sans-serif" fill="#555">fit: measured offset = intercept + slope × normalized load direction</text>
+<line x1="92" y1="558" x2="745" y2="558" stroke="#333"/>
+<line x1="92" y1="82" x2="92" y2="558" stroke="#333"/>
+<line x1="92" y1="558.0" x2="745" y2="558.0" stroke="#e8e8e8"/>
+<text x="83" y="562.0" text-anchor="end" font-size="10" font-family="system-ui, sans-serif" fill="#555">-3918</text>
+<line x1="92" y1="462.8" x2="745" y2="462.8" stroke="#e8e8e8"/>
+<text x="83" y="466.8" text-anchor="end" font-size="10" font-family="system-ui, sans-serif" fill="#555">-2901</text>
+<line x1="92" y1="367.6" x2="745" y2="367.6" stroke="#e8e8e8"/>
+<text x="83" y="371.6" text-anchor="end" font-size="10" font-family="system-ui, sans-serif" fill="#555">-1884</text>
+<line x1="92" y1="272.4" x2="745" y2="272.4" stroke="#e8e8e8"/>
+<text x="83" y="276.4" text-anchor="end" font-size="10" font-family="system-ui, sans-serif" fill="#555">-867.1</text>
+<line x1="92" y1="177.2" x2="745" y2="177.2" stroke="#e8e8e8"/>
+<text x="83" y="181.2" text-anchor="end" font-size="10" font-family="system-ui, sans-serif" fill="#555">150</text>
+<line x1="92" y1="82.0" x2="745" y2="82.0" stroke="#e8e8e8"/>
+<text x="83" y="86.0" text-anchor="end" font-size="10" font-family="system-ui, sans-serif" fill="#555">1167</text>
+<line x1="127.0" y1="82" x2="127.0" y2="558" stroke="#ededed"/>
+<text x="127.0" y="578" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif">reference → client</text>
+<text x="127.0" y="594" text-anchor="middle" font-size="9" font-family="system-ui, sans-serif" fill="#666">-1</text>
+<line x1="418.5" y1="82" x2="418.5" y2="558" stroke="#ededed"/>
+<text x="418.5" y="578" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif">bidirectional</text>
+<text x="418.5" y="594" text-anchor="middle" font-size="9" font-family="system-ui, sans-serif" fill="#666">+0</text>
+<line x1="710.0" y1="82" x2="710.0" y2="558" stroke="#ededed"/>
+<text x="710.0" y="578" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif">client → reference</text>
+<text x="710.0" y="594" text-anchor="middle" font-size="9" font-family="system-ui, sans-serif" fill="#666">+1</text>
+<text x="418.5" y="627" text-anchor="middle" font-size="11" font-family="system-ui, sans-serif">normalized direction of background traffic</text>
+<text x="20" y="320.0" text-anchor="middle" transform="rotate(-90 20 320.0)" font-size="11" font-family="system-ui, sans-serif">measured relative offset (µs)</text>
+<line x1="126.98" y1="213.22" x2="710.02" y2="127.03" stroke="#4c78a8" stroke-width="2.6"/>
+<rect x="123.68" y="209.45" width="6.6" height="6.6" fill="white" stroke="#4c78a8" stroke-width="2"/>
+<rect x="415.20" y="167.77" width="6.6" height="6.6" fill="white" stroke="#4c78a8" stroke-width="2"/>
+<rect x="706.72" y="123.26" width="6.6" height="6.6" fill="white" stroke="#4c78a8" stroke-width="2"/>
+<circle cx="406.84" cy="171.07" r="2.2" fill="#4c78a8" opacity="0.42"/>
+<circle cx="698.36" cy="126.56" r="2.2" fill="#4c78a8" opacity="0.42"/>
+<circle cx="115.32" cy="185.42" r="2.2" fill="#4c78a8" opacity="0.42"/>
+<circle cx="418.50" cy="166.26" r="2.2" fill="#4c78a8" opacity="0.42"/>
+<circle cx="710.02" cy="114.83" r="2.2" fill="#4c78a8" opacity="0.42"/>
+<circle cx="126.98" cy="212.75" r="2.2" fill="#4c78a8" opacity="0.42"/>
+<circle cx="430.16" cy="326.69" r="2.2" fill="#4c78a8" opacity="0.42"/>
+<circle cx="721.68" cy="254.93" r="2.2" fill="#4c78a8" opacity="0.42"/>
+<circle cx="138.64" cy="375.28" r="2.2" fill="#4c78a8" opacity="0.42"/>
+<line x1="772" y1="101" x2="797" y2="101" stroke="#4c78a8" stroke-width="3"/>
+<text x="805" y="105" font-size="12" font-family="ui-monospace, monospace" font-weight="700">udp10</text>
+<text x="772" y="123" font-size="10" font-family="system-ui, sans-serif" fill="#555">slope +460.4 µs / direction unit</text>
+<line x1="126.98" y1="173.74" x2="710.02" y2="174.68" stroke="#f58518" stroke-width="2.6"/>
+<rect x="123.68" y="169.08" width="6.6" height="6.6" fill="white" stroke="#f58518" stroke-width="2"/>
+<rect x="415.20" y="173.65" width="6.6" height="6.6" fill="white" stroke="#f58518" stroke-width="2"/>
+<rect x="706.72" y="170.02" width="6.6" height="6.6" fill="white" stroke="#f58518" stroke-width="2"/>
+<circle cx="406.84" cy="176.95" r="2.2" fill="#f58518" opacity="0.42"/>
+<circle cx="698.36" cy="172.49" r="2.2" fill="#f58518" opacity="0.42"/>
+<circle cx="115.32" cy="169.32" r="2.2" fill="#f58518" opacity="0.42"/>
+<circle cx="418.50" cy="169.68" r="2.2" fill="#f58518" opacity="0.42"/>
+<circle cx="710.02" cy="173.32" r="2.2" fill="#f58518" opacity="0.42"/>
+<circle cx="126.98" cy="172.38" r="2.2" fill="#f58518" opacity="0.42"/>
+<circle cx="430.16" cy="441.73" r="2.2" fill="#f58518" opacity="0.42"/>
+<circle cx="721.68" cy="415.31" r="2.2" fill="#f58518" opacity="0.42"/>
+<circle cx="138.64" cy="342.99" r="2.2" fill="#f58518" opacity="0.42"/>
+<line x1="772" y1="162" x2="797" y2="162" stroke="#f58518" stroke-width="3"/>
+<text x="805" y="166" font-size="12" font-family="ui-monospace, monospace" font-weight="700">udp100</text>
+<text x="772" y="184" font-size="10" font-family="system-ui, sans-serif" fill="#555">slope -5.0 µs / direction unit</text>
+<line x1="126.98" y1="182.04" x2="710.02" y2="173.94" stroke="#54a24b" stroke-width="2.6"/>
+<rect x="123.68" y="180.15" width="6.6" height="6.6" fill="white" stroke="#54a24b" stroke-width="2"/>
+<rect x="415.20" y="171.87" width="6.6" height="6.6" fill="white" stroke="#54a24b" stroke-width="2"/>
+<rect x="706.72" y="172.05" width="6.6" height="6.6" fill="white" stroke="#54a24b" stroke-width="2"/>
+<circle cx="406.84" cy="175.17" r="2.2" fill="#54a24b" opacity="0.42"/>
+<circle cx="698.36" cy="173.26" r="2.2" fill="#54a24b" opacity="0.42"/>
+<circle cx="115.32" cy="173.93" r="2.2" fill="#54a24b" opacity="0.42"/>
+<circle cx="418.50" cy="173.07" r="2.2" fill="#54a24b" opacity="0.42"/>
+<circle cx="710.02" cy="175.35" r="2.2" fill="#54a24b" opacity="0.42"/>
+<circle cx="126.98" cy="183.45" r="2.2" fill="#54a24b" opacity="0.42"/>
+<circle cx="430.16" cy="301.03" r="2.2" fill="#54a24b" opacity="0.42"/>
+<circle cx="721.68" cy="323.20" r="2.2" fill="#54a24b" opacity="0.42"/>
+<circle cx="138.64" cy="306.88" r="2.2" fill="#54a24b" opacity="0.42"/>
+<line x1="772" y1="223" x2="797" y2="223" stroke="#54a24b" stroke-width="3"/>
+<text x="805" y="227" font-size="12" font-family="ui-monospace, monospace" font-weight="700">uudp100</text>
+<text x="772" y="245" font-size="10" font-family="system-ui, sans-serif" fill="#555">slope +43.3 µs / direction unit</text>
+<line x1="126.98" y1="183.15" x2="710.02" y2="171.33" stroke="#e45756" stroke-width="2.6"/>
+<rect x="123.68" y="182.44" width="6.6" height="6.6" fill="white" stroke="#e45756" stroke-width="2"/>
+<rect x="415.20" y="168.77" width="6.6" height="6.6" fill="white" stroke="#e45756" stroke-width="2"/>
+<rect x="706.72" y="170.62" width="6.6" height="6.6" fill="white" stroke="#e45756" stroke-width="2"/>
+<circle cx="406.84" cy="171.23" r="2.2" fill="#e45756" opacity="0.42"/>
+<circle cx="698.36" cy="173.92" r="2.2" fill="#e45756" opacity="0.42"/>
+<circle cx="115.32" cy="185.74" r="2.2" fill="#e45756" opacity="0.42"/>
+<circle cx="418.50" cy="172.07" r="2.2" fill="#e45756" opacity="0.42"/>
+<circle cx="710.02" cy="171.29" r="2.2" fill="#e45756" opacity="0.42"/>
+<circle cx="126.98" cy="170.87" r="2.2" fill="#e45756" opacity="0.42"/>
+<circle cx="430.16" cy="441.87" r="2.2" fill="#e45756" opacity="0.42"/>
+<circle cx="721.68" cy="297.19" r="2.2" fill="#e45756" opacity="0.42"/>
+<circle cx="138.64" cy="525.17" r="2.2" fill="#e45756" opacity="0.42"/>
+<line x1="772" y1="284" x2="797" y2="284" stroke="#e45756" stroke-width="3"/>
+<text x="805" y="288" font-size="12" font-family="ui-monospace, monospace" font-weight="700">ib40</text>
+<text x="772" y="306" font-size="10" font-family="system-ui, sans-serif" fill="#555">slope +63.1 µs / direction unit</text>
+<text x="772" y="362" font-size="10" font-family="system-ui, sans-serif" fill="#555">dots: repetitions</text>
+<text x="772" y="379" font-size="10" font-family="system-ui, sans-serif" fill="#555">squares: condition medians</text>
+</svg>

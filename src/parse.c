@@ -18,6 +18,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
+#include <stdint.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -57,9 +58,17 @@ struct opts {
 	int		stratum;
 	int		rtable;
 	int		trusted;
+	int		port;
+	int		ib_port;
+	enum ntp_transport transport;
+	char		device[NTP_DEVICE_NAME_MAX];
+	u_int8_t	lladdr[NTP_LLADDR_LEN];
+	int		has_lladdr;
 	char		*refstr;
 } opts;
 void		opts_default(void);
+void		set_addr_port(struct sockaddr_storage *, int);
+int		parse_lladdr(const char *, u_int8_t *);
 
 typedef struct {
 	union {
@@ -71,7 +80,7 @@ typedef struct {
 	int lineno;
 } YYSTYPE;
 
-#line 75 "parse.c"
+#line 84 "parse.c"
 #define LISTEN 257
 #define ON 258
 #define CONSTRAINT 259
@@ -83,78 +92,93 @@ typedef struct {
 #define SERVERS 265
 #define SENSOR 266
 #define CORRECTION 267
-#define RTABLE 268
-#define REFID 269
-#define STRATUM 270
-#define WEIGHT 271
-#define ERROR 272
-#define STRING 273
-#define NUMBER 274
+#define DEVICE 268
+#define IBPORT 269
+#define LLADDR 270
+#define PORT 271
+#define RTABLE 272
+#define REFID 273
+#define STRATUM 274
+#define TRANSPORT 275
+#define WEIGHT 276
+#define ERROR 277
+#define STRING 278
+#define NUMBER 279
 #define YYERRCODE 256
 const short yylhs[] =
 	{                                        -1,
-    0,    0,    0,    0,   19,   19,   19,   19,   19,   19,
-   19,    1,    3,    3,    2,   20,    4,    4,    5,    5,
-    6,   21,    7,    7,    8,    8,    9,    9,   22,   10,
-   10,   11,   11,   12,   12,   12,   12,   12,   13,   15,
-   16,   17,   14,   18,
+    0,    0,    0,    0,   24,   24,   24,   24,   24,   24,
+   24,    1,    3,    3,    2,   25,    4,    4,    5,    5,
+    6,    6,    6,    6,    6,   26,    7,    7,    8,    8,
+    9,    9,    9,    9,    9,    9,    9,   27,   10,   10,
+   11,   11,   12,   12,   12,   12,   12,   13,   15,   16,
+   17,   14,   18,   19,   20,   21,   22,   23,
 };
 const short yylen[] =
 	{                                         2,
     0,    2,    3,    3,    4,    3,    3,    3,    3,    3,
     3,    1,    2,    1,    1,    0,    2,    0,    2,    1,
-    1,    0,    2,    0,    2,    1,    1,    1,    0,    2,
-    0,    2,    1,    1,    1,    1,    1,    1,    2,    2,
-    2,    2,    2,    1,
+    1,    1,    1,    1,    1,    0,    2,    0,    2,    1,
+    1,    1,    1,    1,    1,    1,    1,    0,    2,    0,
+    2,    1,    1,    1,    1,    1,    1,    2,    2,    2,
+    2,    2,    1,    2,    2,    2,    2,    2,
 };
 const short yydefred[] =
 	{                                      1,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    2,
     0,    4,    0,    0,    0,    0,   12,    0,    0,    0,
     3,    0,   15,   14,    0,    9,    6,    8,    0,    7,
-   11,    0,    5,    0,   13,   44,    0,    0,   26,   27,
-   28,    0,    0,    0,    0,   33,   34,   35,   36,   37,
-   38,    0,    0,   20,   21,   42,   25,   39,   40,   41,
-   32,   43,   19,
+   11,    0,    5,    0,   13,   53,    0,    0,    0,    0,
+    0,    0,    0,   30,   31,   32,   33,   34,   35,   36,
+   37,    0,    0,    0,    0,   42,   43,   44,   45,   46,
+   47,    0,    0,   20,   21,   22,   23,   24,   25,   54,
+   55,   56,   57,   58,   51,   29,   48,   49,   50,   41,
+   52,   19,
 };
 const short yydgoto[] =
 	{                                       1,
-   18,   24,   25,   33,   53,   54,   28,   38,   39,   31,
-   45,   46,   47,   55,   48,   49,   40,   41,   11,   34,
-   29,   32,
+   18,   24,   25,   33,   63,   64,   28,   43,   44,   31,
+   55,   56,   57,   65,   58,   59,   45,   46,   47,   48,
+   49,   50,   51,   11,   34,   29,   32,
 };
 const short yysindex[] =
 	{                                      0,
-    8,   -2, -249, -250, -241, -240, -251, -251, -247,    0,
-   14,    0, -251, -246, -246, -245,    0,    0,    0,    0,
-    0,    0,    0,    0, -251,    0,    0,    0, -248,    0,
-    0, -257,    0, -243,    0,    0, -244, -248,    0,    0,
-    0, -242, -239, -238, -257,    0,    0,    0,    0,    0,
-    0, -237, -243,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,    0,};
+   27,   -2, -248, -243, -242, -238, -265, -265, -253,    0,
+   16,    0, -265, -251, -251, -239,    0,    0,    0,    0,
+    0,    0,    0,    0, -265,    0,    0,    0, -254,    0,
+    0, -229,    0, -220,    0,    0, -237, -244, -236, -233,
+ -235, -226, -254,    0,    0,    0,    0,    0,    0,    0,
+    0, -225, -228, -223, -229,    0,    0,    0,    0,    0,
+    0, -222, -220,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,};
 const short yyrindex[] =
 	{                                      0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,    0,    0,    0,    0,    0,   -9,   -9,  -10,
-    0,   -5,    0,    0,   19,    0,    0,    0,    0,    0,
-    0,    0,    0,    0,    0,    0,    0,   21,    0,    0,
-    0,    0,    0,    0,   23,    0,    0,    0,    0,    0,
-    0,    0,   25,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,    0,};
+    0,    0,    0,    0,    0,    0,    0,  -10,  -10,    1,
+    0,   10,    0,    0,   26,    0,    0,    0,    0,    0,
+    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,   30,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,    0,    0,   48,    0,    0,    0,    0,    0,
+    0,    0,   49,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,};
 const short yygindex[] =
 	{                                      0,
-   -6,   24,    0,    0,    0,  -15,   22,    0,    2,    0,
-    0,   -3,    0,    0,    0,    0,  -29,  -28,    0,    0,
-    0,    0,
+   -1,   45,    0,    0,    0,    2,   42,    0,   19,    0,
+    0,    8,    0,    0,    0,    0,  -27,  -26,  -33,  -32,
+    0,  -31,  -30,    0,    0,    0,    0,
 };
-#define YYTABLESIZE 274
+#define YYTABLESIZE 293
 const short yytable[] =
-	{                                      31,
-   24,   19,   50,   51,   18,   36,   22,   12,   13,   42,
-   14,   43,   44,   37,   36,   50,   51,   10,   35,   15,
-   16,   17,   37,   21,   52,   20,   23,   27,   10,   56,
-   23,   58,   30,   59,   17,   60,   62,   63,   26,   57,
-   30,   61,    0,    0,    0,    0,    0,    0,    0,    0,
+	{                                      28,
+   66,   67,   68,   69,   60,   61,   19,   12,   36,   13,
+   40,   22,   17,   37,   38,   39,   40,   14,   15,   18,
+   41,   42,   16,   35,   20,   21,   23,   60,   61,   66,
+   67,   68,   69,   36,   71,   10,   10,   52,   27,   27,
+   70,   72,   74,   53,   54,   73,   42,   37,   38,   78,
+   40,   62,   75,   77,   41,   79,   81,   39,   17,   26,
+   30,   76,   80,    0,   82,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
@@ -173,19 +197,21 @@ const short yytable[] =
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,   29,   22,    0,    0,   29,    0,   29,   29,
-   29,   22,   16,    2,    3,    0,    4,    5,    0,    6,
-    0,    7,    8,    9,
+    0,    0,   26,    0,    0,    0,    0,   26,   26,   26,
+   26,    0,    0,   38,   26,   26,    0,   38,    0,    0,
+    0,    0,    0,   38,   38,    0,   38,   16,   16,    0,
+   16,   16,    2,    3,   16,    4,    5,    0,    6,    0,
+    7,    8,    9,
 };
 const short yycheck[] =
 	{                                      10,
-   10,    8,   32,   32,   10,  263,   13,   10,  258,  267,
-  261,  269,  270,  271,  263,   45,   45,   10,   25,  261,
-  261,  273,  271,   10,  268,  273,  273,  273,   10,  274,
-   10,  274,   10,  273,   10,  274,  274,   53,   15,   38,
-   19,   45,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
+   34,   34,   34,   34,   32,   32,    8,   10,  263,  258,
+   10,   13,  278,  268,  269,  270,  271,  261,  261,   10,
+  275,  276,  261,   25,  278,   10,  278,   55,   55,   63,
+   63,   63,   63,  263,  279,   10,   10,  267,  278,   10,
+  278,  278,  278,  273,  274,  279,  276,  268,  269,  278,
+  271,  272,  279,  279,  275,  279,  279,   10,   10,   15,
+   19,   43,   55,   -1,   63,   -1,   -1,   -1,   -1,   -1,
    -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
    -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
    -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
@@ -204,17 +230,17 @@ const short yycheck[] =
    -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
    -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
    -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
-   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
-   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
-   -1,   -1,  263,  263,   -1,   -1,  267,   -1,  269,  270,
-  271,  271,  268,  256,  257,   -1,  259,  260,   -1,  262,
-   -1,  264,  265,  266,
+   -1,   -1,  263,   -1,   -1,   -1,   -1,  268,  269,  270,
+  271,   -1,   -1,  263,  275,  276,   -1,  267,   -1,   -1,
+   -1,   -1,   -1,  273,  274,   -1,  276,  268,  269,   -1,
+  271,  272,  256,  257,  275,  259,  260,   -1,  262,   -1,
+  264,  265,  266,
 };
 #define YYFINAL 1
 #ifndef YYDEBUG
 #define YYDEBUG 0
 #endif
-#define YYMAXTOKEN 274
+#define YYMAXTOKEN 279
 #if YYDEBUG
 const char * const yyname[] =
 	{
@@ -226,7 +252,8 @@ const char * const yyname[] =
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,"LISTEN","ON","CONSTRAINT",
 "CONSTRAINTS","FROM","QUERY","TRUSTED","SERVER","SERVERS","SENSOR","CORRECTION",
-"RTABLE","REFID","STRATUM","WEIGHT","ERROR","STRING","NUMBER",
+"DEVICE","IBPORT","LLADDR","PORT","RTABLE","REFID","STRATUM","TRANSPORT",
+"WEIGHT","ERROR","STRING","NUMBER",
 };
 const char * const yyrule[] =
 	{"$accept : grammar",
@@ -251,6 +278,10 @@ const char * const yyrule[] =
 "listen_opts_l : listen_opts_l listen_opt",
 "listen_opts_l : listen_opt",
 "listen_opt : rtable",
+"listen_opt : device",
+"listen_opt : ibport",
+"listen_opt : port",
+"listen_opt : transport",
 "$$2 :",
 "server_opts : $$2 server_opts_l",
 "server_opts :",
@@ -258,6 +289,11 @@ const char * const yyrule[] =
 "server_opts_l : server_opt",
 "server_opt : weight",
 "server_opt : trusted",
+"server_opt : device",
+"server_opt : ibport",
+"server_opt : lladdr",
+"server_opt : port",
+"server_opt : transport",
 "$$3 :",
 "sensor_opts : $$3 sensor_opts_l",
 "sensor_opts :",
@@ -274,6 +310,11 @@ const char * const yyrule[] =
 "weight : WEIGHT NUMBER",
 "rtable : RTABLE NUMBER",
 "trusted : TRUSTED",
+"device : DEVICE STRING",
+"ibport : IBPORT NUMBER",
+"lladdr : LLADDR STRING",
+"port : PORT NUMBER",
+"transport : TRANSPORT STRING",
 };
 #endif
 #ifdef YYSTACKSIZE
@@ -302,7 +343,7 @@ short *yysslim;
 YYSTYPE *yyvs;
 unsigned int yystacksize;
 int yyparse(void);
-#line 498 "parse.y"
+#line 666 "parse.y"
 
 void
 opts_default(void)
@@ -310,6 +351,36 @@ opts_default(void)
 	memset(&opts, 0, sizeof opts);
 	opts.weight = 1;
 	opts.stratum = 1;
+	opts.ib_port = 1;
+}
+
+void
+set_addr_port(struct sockaddr_storage *ss, int port)
+{
+	if (port == 0)
+		return;
+	if (ss->ss_family == AF_INET)
+		((struct sockaddr_in *)ss)->sin_port = htons(port);
+	else if (ss->ss_family == AF_INET6)
+		((struct sockaddr_in6 *)ss)->sin6_port = htons(port);
+}
+
+int
+parse_lladdr(const char *s, u_int8_t *addr)
+{
+	unsigned int b[NTP_LLADDR_LEN];
+	char tail;
+	int i;
+
+	if (sscanf(s, "%x:%x:%x:%x:%x:%x%c", &b[0], &b[1], &b[2],
+	    &b[3], &b[4], &b[5], &tail) != NTP_LLADDR_LEN)
+		return (-1);
+	for (i = 0; i < NTP_LLADDR_LEN; i++) {
+		if (b[i] > UINT8_MAX)
+			return (-1);
+		addr[i] = b[i];
+	}
+	return (0);
 }
 
 struct keywords {
@@ -347,9 +418,13 @@ lookup(char *s)
 		{ "constraint",		CONSTRAINT},
 		{ "constraints",	CONSTRAINTS},
 		{ "correction",		CORRECTION},
+		{ "device",		DEVICE},
 		{ "from",		FROM},
+		{ "ibport",		IBPORT},
 		{ "listen",		LISTEN},
+		{ "lladdr",		LLADDR},
 		{ "on",			ON},
+		{ "port",		PORT},
 		{ "query",		QUERY},
 		{ "refid",		REFID},
 		{ "rtable",		RTABLE},
@@ -357,6 +432,7 @@ lookup(char *s)
 		{ "server",		SERVER},
 		{ "servers",		SERVERS},
 		{ "stratum",		STRATUM},
+		{ "transport",		TRANSPORT},
 		{ "trusted",		TRUSTED},
 		{ "weight",		WEIGHT}
 	};
@@ -651,7 +727,7 @@ parse_config(const char *filename, struct ntpd_conf *xconf)
 
 	return (errors ? -1 : 0);
 }
-#line 647 "parse.c"
+#line 723 "parse.c"
 /* allocate initial stack or double stack size, up to YYMAXDEPTH */
 static int yygrowstack(void)
 {
@@ -844,14 +920,22 @@ yyreduce:
     switch (yyn)
     {
 case 4:
-#line 106 "parse.y"
+#line 121 "parse.y"
 { file->errors++; }
 break;
 case 5:
-#line 109 "parse.y"
+#line 124 "parse.y"
 {
 			struct listen_addr	*la;
 			struct ntp_addr		*h, *next;
+
+			if (yyvsp[0].v.opts.transport != NTP_TRANSPORT_UDP &&
+			    yyvsp[0].v.opts.device[0] == '\0') {
+				yyerror("device is required for non-UDP transports");
+				free(yyvsp[-1].v.addr->name);
+				free(yyvsp[-1].v.addr);
+				YYERROR;
+			}
 
 			if ((h = yyvsp[-1].v.addr->a) == NULL &&
 			    (host_dns(yyvsp[-1].v.addr->name, 0, &h) == -1 || !h)) {
@@ -863,11 +947,24 @@ case 5:
 
 			for (; h != NULL; h = next) {
 				next = h->next;
+				if (yyvsp[0].v.opts.transport == NTP_TRANSPORT_RAW_UDP &&
+				    h->ss.ss_family != AF_INET) {
+					yyerror("raw_udp listeners require IPv4");
+					free(h);
+					free(yyvsp[-1].v.addr->name);
+					free(yyvsp[-1].v.addr);
+					YYERROR;
+				}
 				la = calloc(1, sizeof(struct listen_addr));
 				if (la == NULL)
 					fatal("listen on calloc");
 				la->fd = -1;
 				la->rtable = yyvsp[0].v.opts.rtable;
+				la->transport = yyvsp[0].v.opts.transport;
+				la->ib_port = yyvsp[0].v.opts.ib_port;
+				strlcpy(la->device, yyvsp[0].v.opts.device,
+				    sizeof(la->device));
+				set_addr_port(&h->ss, yyvsp[0].v.opts.port);
 				memcpy(&la->sa, &h->ss,
 				    sizeof(struct sockaddr_storage));
 				TAILQ_INSERT_TAIL(&conf->listen_addrs, la,
@@ -879,7 +976,7 @@ case 5:
 		}
 break;
 case 6:
-#line 137 "parse.y"
+#line 173 "parse.y"
 {
 			struct sockaddr_in sin4;
 			struct sockaddr_in6 sin6;
@@ -908,10 +1005,27 @@ case 6:
 		}
 break;
 case 7:
-#line 163 "parse.y"
+#line 199 "parse.y"
 {
 			struct ntp_peer		*p;
 			struct ntp_addr		*h, *next;
+
+			if (yyvsp[0].v.opts.transport != NTP_TRANSPORT_UDP &&
+			    (yyvsp[0].v.opts.device[0] == '\0' || yyvsp[-1].v.addr->a == NULL)) {
+				yyerror("non-UDP servers require a numeric address "
+				    "and device");
+				free(yyvsp[-1].v.addr->name);
+				free(yyvsp[-1].v.addr);
+				YYERROR;
+			}
+			if (yyvsp[0].v.opts.transport == NTP_TRANSPORT_RAW_UDP &&
+			    (!yyvsp[0].v.opts.has_lladdr || query_addr4.sin_family != AF_INET)) {
+				yyerror("raw_udp servers require query from IPv4 "
+				    "and lladdr");
+				free(yyvsp[-1].v.addr->name);
+				free(yyvsp[-1].v.addr);
+				YYERROR;
+			}
 
 			h = yyvsp[-1].v.addr->a;
 			do {
@@ -926,13 +1040,29 @@ case 7:
 						free(yyvsp[-1].v.addr);
 						YYERROR;
 					}
+					if (yyvsp[0].v.opts.transport == NTP_TRANSPORT_RAW_UDP &&
+					    h->ss.ss_family != AF_INET) {
+						yyerror("raw_udp servers require IPv4");
+						free(h);
+						free(yyvsp[-1].v.addr->name);
+						free(yyvsp[-1].v.addr);
+						YYERROR;
+					}
 					h->next = NULL;
+					set_addr_port(&h->ss, yyvsp[0].v.opts.port);
 				} else
 					next = NULL;
 
 				p = new_peer();
 				p->weight = yyvsp[0].v.opts.weight;
 				p->trusted = yyvsp[0].v.opts.trusted;
+				p->transport = yyvsp[0].v.opts.transport;
+				p->port = yyvsp[0].v.opts.port;
+				p->ib_port = yyvsp[0].v.opts.ib_port;
+				strlcpy(p->device, yyvsp[0].v.opts.device,
+				    sizeof(p->device));
+				memcpy(p->lladdr, yyvsp[0].v.opts.lladdr, sizeof(p->lladdr));
+				p->has_lladdr = yyvsp[0].v.opts.has_lladdr;
 				conf->trusted_peers = conf->trusted_peers ||
 				    yyvsp[0].v.opts.trusted;
 				p->query_addr4 = query_addr4;
@@ -954,10 +1084,27 @@ case 7:
 		}
 break;
 case 8:
-#line 206 "parse.y"
+#line 275 "parse.y"
 {
 			struct ntp_peer		*p;
 			struct ntp_addr		*h, *next;
+
+			if (yyvsp[0].v.opts.transport != NTP_TRANSPORT_UDP &&
+			    (yyvsp[0].v.opts.device[0] == '\0' || yyvsp[-1].v.addr->a == NULL)) {
+				yyerror("non-UDP servers require a numeric address "
+				    "and device");
+				free(yyvsp[-1].v.addr->name);
+				free(yyvsp[-1].v.addr);
+				YYERROR;
+			}
+			if (yyvsp[0].v.opts.transport == NTP_TRANSPORT_RAW_UDP &&
+			    (!yyvsp[0].v.opts.has_lladdr || query_addr4.sin_family != AF_INET)) {
+				yyerror("raw_udp server requires query from IPv4 "
+				    "and lladdr");
+				free(yyvsp[-1].v.addr->name);
+				free(yyvsp[-1].v.addr);
+				YYERROR;
+			}
 
 			p = new_peer();
 			for (h = yyvsp[-1].v.addr->a; h != NULL; h = next) {
@@ -972,12 +1119,28 @@ case 8:
 					free(yyvsp[-1].v.addr);
 					YYERROR;
 				}
+				if (yyvsp[0].v.opts.transport == NTP_TRANSPORT_RAW_UDP &&
+				    h->ss.ss_family != AF_INET) {
+					yyerror("raw_udp server requires IPv4");
+					free(h);
+					free(p);
+					free(yyvsp[-1].v.addr->name);
+					free(yyvsp[-1].v.addr);
+					YYERROR;
+				}
 				h->next = p->addr;
+				set_addr_port(&h->ss, yyvsp[0].v.opts.port);
 				p->addr = h;
 			}
 
 			p->weight = yyvsp[0].v.opts.weight;
 			p->trusted = yyvsp[0].v.opts.trusted;
+			p->transport = yyvsp[0].v.opts.transport;
+			p->port = yyvsp[0].v.opts.port;
+			p->ib_port = yyvsp[0].v.opts.ib_port;
+			strlcpy(p->device, yyvsp[0].v.opts.device, sizeof(p->device));
+			memcpy(p->lladdr, yyvsp[0].v.opts.lladdr, sizeof(p->lladdr));
+			p->has_lladdr = yyvsp[0].v.opts.has_lladdr;
 			conf->trusted_peers = conf->trusted_peers ||
 			    yyvsp[0].v.opts.trusted;
 			p->query_addr4 = query_addr4;
@@ -995,7 +1158,7 @@ case 8:
 		}
 break;
 case 9:
-#line 244 "parse.y"
+#line 346 "parse.y"
 {
 			struct constraint	*p;
 			struct ntp_addr		*h, *next;
@@ -1038,7 +1201,7 @@ case 9:
 		}
 break;
 case 10:
-#line 284 "parse.y"
+#line 386 "parse.y"
 {
 			struct constraint	*p;
 			struct ntp_addr		*h, *next;
@@ -1076,7 +1239,7 @@ case 10:
 		}
 break;
 case 11:
-#line 319 "parse.y"
+#line 421 "parse.y"
 {
 			struct ntp_conf_sensor	*s;
 
@@ -1093,7 +1256,7 @@ case 11:
 		}
 break;
 case 12:
-#line 335 "parse.y"
+#line 437 "parse.y"
 {
 			if ((yyval.v.addr = calloc(1, sizeof(struct ntp_addr_wrap))) ==
 			    NULL)
@@ -1103,7 +1266,7 @@ case 12:
 		}
 break;
 case 13:
-#line 344 "parse.y"
+#line 446 "parse.y"
 {
 			struct ntp_addr *p, *q = NULL;
 			struct in_addr ina;
@@ -1131,13 +1294,13 @@ case 13:
 		}
 break;
 case 14:
-#line 369 "parse.y"
+#line 471 "parse.y"
 {
 			yyval.v.addr = yyvsp[0].v.addr;
 		}
 break;
 case 15:
-#line 374 "parse.y"
+#line 476 "parse.y"
 {
 			char	*hname, *path;
 
@@ -1168,43 +1331,43 @@ case 15:
 		}
 break;
 case 16:
-#line 404 "parse.y"
+#line 506 "parse.y"
 { opts_default(); }
 break;
 case 17:
-#line 406 "parse.y"
+#line 508 "parse.y"
 { yyval.v.opts = opts; }
 break;
 case 18:
-#line 407 "parse.y"
+#line 509 "parse.y"
 { opts_default(); yyval.v.opts = opts; }
 break;
-case 22:
-#line 415 "parse.y"
+case 26:
+#line 521 "parse.y"
 { opts_default(); }
 break;
-case 23:
-#line 417 "parse.y"
+case 27:
+#line 523 "parse.y"
 { yyval.v.opts = opts; }
 break;
-case 24:
-#line 418 "parse.y"
+case 28:
+#line 524 "parse.y"
 { opts_default(); yyval.v.opts = opts; }
 break;
-case 29:
-#line 427 "parse.y"
+case 38:
+#line 538 "parse.y"
 { opts_default(); }
-break;
-case 30:
-#line 429 "parse.y"
-{ yyval.v.opts = opts; }
-break;
-case 31:
-#line 430 "parse.y"
-{ opts_default(); yyval.v.opts = opts; }
 break;
 case 39:
-#line 442 "parse.y"
+#line 540 "parse.y"
+{ yyval.v.opts = opts; }
+break;
+case 40:
+#line 541 "parse.y"
+{ opts_default(); yyval.v.opts = opts; }
+break;
+case 48:
+#line 553 "parse.y"
 {
 			if (yyvsp[0].v.number < -127000000 || yyvsp[0].v.number > 127000000) {
 				yyerror("correction must be between "
@@ -1214,8 +1377,8 @@ case 39:
 			opts.correction = yyvsp[0].v.number;
 		}
 break;
-case 40:
-#line 452 "parse.y"
+case 49:
+#line 563 "parse.y"
 {
 			size_t l = strlen(yyvsp[0].v.string);
 
@@ -1227,8 +1390,8 @@ case 40:
 			opts.refstr = yyvsp[0].v.string;
 		}
 break;
-case 41:
-#line 464 "parse.y"
+case 50:
+#line 575 "parse.y"
 {
 			if (yyvsp[0].v.number < 1 || yyvsp[0].v.number > 15) {
 				yyerror("stratum must be between "
@@ -1238,8 +1401,8 @@ case 41:
 			opts.stratum = yyvsp[0].v.number;
 		}
 break;
-case 42:
-#line 474 "parse.y"
+case 51:
+#line 585 "parse.y"
 {
 			if (yyvsp[0].v.number < 1 || yyvsp[0].v.number > 10) {
 				yyerror("weight must be between 1 and 10");
@@ -1248,8 +1411,8 @@ case 42:
 			opts.weight = yyvsp[0].v.number;
 		}
 break;
-case 43:
-#line 481 "parse.y"
+case 52:
+#line 592 "parse.y"
 {
 #ifdef RT_TABLEID_MAX
 			if (yyvsp[0].v.number < 0 || yyvsp[0].v.number > RT_TABLEID_MAX) {
@@ -1261,13 +1424,74 @@ case 43:
 			opts.rtable = yyvsp[0].v.number;
 		}
 break;
-case 44:
-#line 493 "parse.y"
+case 53:
+#line 604 "parse.y"
 {
 			opts.trusted = 1;
 		}
 break;
-#line 1263 "parse.c"
+case 54:
+#line 609 "parse.y"
+{
+			if (strlcpy(opts.device, yyvsp[0].v.string, sizeof(opts.device)) >=
+			    sizeof(opts.device)) {
+				yyerror("device name is too long");
+				free(yyvsp[0].v.string);
+				YYERROR;
+			}
+			free(yyvsp[0].v.string);
+		}
+break;
+case 55:
+#line 620 "parse.y"
+{
+			if (yyvsp[0].v.number < 1 || yyvsp[0].v.number > UINT8_MAX) {
+				yyerror("ibport must be between 1 and %u", UINT8_MAX);
+				YYERROR;
+			}
+			opts.ib_port = yyvsp[0].v.number;
+		}
+break;
+case 56:
+#line 629 "parse.y"
+{
+			if (parse_lladdr(yyvsp[0].v.string, opts.lladdr) == -1) {
+				yyerror("invalid link-layer address: %s", yyvsp[0].v.string);
+				free(yyvsp[0].v.string);
+				YYERROR;
+			}
+			opts.has_lladdr = 1;
+			free(yyvsp[0].v.string);
+		}
+break;
+case 57:
+#line 640 "parse.y"
+{
+			if (yyvsp[0].v.number < 1 || yyvsp[0].v.number > UINT16_MAX) {
+				yyerror("port must be between 1 and %u", UINT16_MAX);
+				YYERROR;
+			}
+			opts.port = yyvsp[0].v.number;
+		}
+break;
+case 58:
+#line 649 "parse.y"
+{
+			if (strcmp(yyvsp[0].v.string, "udp") == 0)
+				opts.transport = NTP_TRANSPORT_UDP;
+			else if (strcmp(yyvsp[0].v.string, "rdma_ud") == 0)
+				opts.transport = NTP_TRANSPORT_RDMA_UD;
+			else if (strcmp(yyvsp[0].v.string, "raw_udp") == 0)
+				opts.transport = NTP_TRANSPORT_RAW_UDP;
+			else {
+				yyerror("unknown transport: %s", yyvsp[0].v.string);
+				free(yyvsp[0].v.string);
+				YYERROR;
+			}
+			free(yyvsp[0].v.string);
+		}
+break;
+#line 1487 "parse.c"
     }
     yyssp -= yym;
     yystate = *yyssp;

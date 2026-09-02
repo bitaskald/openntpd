@@ -1,0 +1,1077 @@
+{
+  "binary_sha256": "fb8cd330b47607257193c00eab135332c5922727f462f20cbd8a608b84c5e1c7",
+  "captured_time_ns": 1788324341324056374,
+  "clock": {
+    "esterror_us": 0,
+    "frequency_ppm": 14.994277954,
+    "frequency_scaled_ppm": 982665,
+    "maxerror_us": 51500,
+    "monotonic_ns": 788735546044197,
+    "offset_us": 522262,
+    "realtime_ns": 1788324341462353361,
+    "state": 0,
+    "status": 8193
+  },
+  "clock_services": {
+    "chrony": {
+      "active": "inactive",
+      "enabled": ""
+    },
+    "ntp": {
+      "active": "inactive",
+      "enabled": ""
+    },
+    "ntpd": {
+      "active": "inactive",
+      "enabled": ""
+    },
+    "openntpd": {
+      "active": "inactive",
+      "enabled": ""
+    },
+    "systemd-timesyncd": {
+      "active": "active",
+      "enabled": "enabled"
+    }
+  },
+  "configured_benchmark_affinity": {
+    "ib40": "1",
+    "udp10": "0",
+    "udp100": "1",
+    "uudp100": "1"
+  },
+  "cpu": "{\n   \"lscpu\": [\n      {\n         \"field\": \"Architecture:\",\n         \"data\": \"x86_64\"\n      },{\n         \"field\": \"CPU op-mode(s):\",\n         \"data\": \"32-bit, 64-bit\"\n      },{\n         \"field\": \"Address sizes:\",\n         \"data\": \"46 bits physical, 48 bits virtual\"\n      },{\n         \"field\": \"Byte Order:\",\n         \"data\": \"Little Endian\"\n      },{\n         \"field\": \"CPU(s):\",\n         \"data\": \"96\"\n      },{\n         \"field\": \"On-line CPU(s) list:\",\n         \"data\": \"0-95\"\n      },{\n         \"field\": \"Vendor ID:\",\n         \"data\": \"GenuineIntel\"\n      },{\n         \"field\": \"Model name:\",\n         \"data\": \"Intel(R) Xeon(R) CPU E5-4657L v2 @ 2.40GHz\"\n      },{\n         \"field\": \"CPU family:\",\n         \"data\": \"6\"\n      },{\n         \"field\": \"Model:\",\n         \"data\": \"62\"\n      },{\n         \"field\": \"Thread(s) per core:\",\n         \"data\": \"2\"\n      },{\n         \"field\": \"Core(s) per socket:\",\n         \"data\": \"12\"\n      },{\n         \"field\": \"Socket(s):\",\n         \"data\": \"4\"\n      },{\n         \"field\": \"Stepping:\",\n         \"data\": \"4\"\n      },{\n         \"field\": \"CPU max MHz:\",\n         \"data\": \"2900.0000\"\n      },{\n         \"field\": \"CPU min MHz:\",\n         \"data\": \"1200.0000\"\n      },{\n         \"field\": \"BogoMIPS:\",\n         \"data\": \"4799.68\"\n      },{\n         \"field\": \"Flags:\",\n         \"data\": \"fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm cpuid_fault pti ssbd ibrs ibpb stibp tpr_shadow vnmi flexpriority ept vpid fsgsbase smep erms xsaveopt dtherm ida arat pln pts md_clear flush_l1d ibpb_exit_to_user\"\n      },{\n         \"field\": \"Virtualization:\",\n         \"data\": \"VT-x\"\n      },{\n         \"field\": \"L1d cache:\",\n         \"data\": \"1.5 MiB (48 instances)\"\n      },{\n         \"field\": \"L1i cache:\",\n         \"data\": \"1.5 MiB (48 instances)\"\n      },{\n         \"field\": \"L2 cache:\",\n         \"data\": \"12 MiB (48 instances)\"\n      },{\n         \"field\": \"L3 cache:\",\n         \"data\": \"120 MiB (4 instances)\"\n      },{\n         \"field\": \"NUMA node(s):\",\n         \"data\": \"4\"\n      },{\n         \"field\": \"NUMA node0 CPU(s):\",\n         \"data\": \"0,4,8,12,16,20,24,28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92\"\n      },{\n         \"field\": \"NUMA node1 CPU(s):\",\n         \"data\": \"1,5,9,13,17,21,25,29,33,37,41,45,49,53,57,61,65,69,73,77,81,85,89,93\"\n      },{\n         \"field\": \"NUMA node2 CPU(s):\",\n         \"data\": \"2,6,10,14,18,22,26,30,34,38,42,46,50,54,58,62,66,70,74,78,82,86,90,94\"\n      },{\n         \"field\": \"NUMA node3 CPU(s):\",\n         \"data\": \"3,7,11,15,19,23,27,31,35,39,43,47,51,55,59,63,67,71,75,79,83,87,91,95\"\n      },{\n         \"field\": \"Vulnerability Gather data sampling:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Indirect target selection:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Itlb multihit:\",\n         \"data\": \"KVM: Mitigation: VMX disabled\"\n      },{\n         \"field\": \"Vulnerability L1tf:\",\n         \"data\": \"Mitigation; PTE Inversion; VMX conditional cache flushes, SMT vulnerable\"\n      },{\n         \"field\": \"Vulnerability Mds:\",\n         \"data\": \"Mitigation; Clear CPU buffers; SMT vulnerable\"\n      },{\n         \"field\": \"Vulnerability Meltdown:\",\n         \"data\": \"Mitigation; PTI\"\n      },{\n         \"field\": \"Vulnerability Mmio stale data:\",\n         \"data\": \"Unknown: No mitigations\"\n      },{\n         \"field\": \"Vulnerability Reg file data sampling:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Retbleed:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Spec rstack overflow:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Spec store bypass:\",\n         \"data\": \"Mitigation; Speculative Store Bypass disabled via prctl and seccomp\"\n      },{\n         \"field\": \"Vulnerability Spectre v1:\",\n         \"data\": \"Mitigation; usercopy/swapgs barriers and __user pointer sanitization\"\n      },{\n         \"field\": \"Vulnerability Spectre v2:\",\n         \"data\": \"Mitigation; Retpolines; IBPB conditional; IBRS_FW; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\"\n      },{\n         \"field\": \"Vulnerability Srbds:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Tsa:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Tsx async abort:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Vmscape:\",\n         \"data\": \"Mitigation; IBPB before exit to userspace\"\n      }\n   ]\n}\n",
+  "git_commit": null,
+  "hostname": "rain",
+  "interfaces": {
+    "eno1": {
+      "address": "90:b1:1c:1f:6a:c2",
+      "device": "0x168a",
+      "ethtool": "Settings for eno1:\n\tSupported ports: [ TP ]\n\tSupported link modes:   100baseT/Half 100baseT/Full\n\t                        1000baseT/Full\n\t                        10000baseT/Full\n\tSupported pause frame use: Symmetric Receive-only\n\tSupports auto-negotiation: Yes\n\tSupported FEC modes: Not reported\n\tAdvertised link modes:  100baseT/Half 100baseT/Full\n\t                        1000baseT/Full\n\t                        10000baseT/Full\n\tAdvertised pause frame use: Symmetric Receive-only\n\tAdvertised auto-negotiation: Yes\n\tAdvertised FEC modes: Not reported\n\tLink partner advertised link modes:  10baseT/Half 10baseT/Full\n\t                                     100baseT/Half 100baseT/Full\n\t                                     1000baseT/Half 1000baseT/Full\n\t                                     10000baseT/Full\n\tLink partner advertised pause frame use: Symmetric\n\tLink partner advertised auto-negotiation: Yes\n\tLink partner advertised FEC modes: Not reported\n\tSpeed: 10000Mb/s\n\tDuplex: Full\n\tAuto-negotiation: on\n\tPort: Twisted Pair\n\tPHYAD: 17\n\tTransceiver: internal\n\tMDI-X: Unknown\n\tSupports Wake-on: g\n\tWake-on: d\n        Current message level: 0x00000000 (0)\n                              \n\tLink detected: yes\n",
+      "ethtool_driver": "driver: bnx2x\nversion: 5.15.0-187-generic\nfirmware-version: FFV7.4.8 bc 7.4.19 phy 1.34\nexpansion-rom-version: \nbus-info: 0000:01:00.0\nsupports-statistics: yes\nsupports-test: yes\nsupports-eeprom-access: yes\nsupports-register-dump: yes\nsupports-priv-flags: yes\n",
+      "ip_address": "[{\"ifindex\":2,\"ifname\":\"eno1\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"mq\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"90:b1:1c:1f:6a:c2\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"altnames\":[\"enp1s0f0\"],\"addr_info\":[{\"family\":\"inet\",\"local\":\"192.168.1.134\",\"prefixlen\":24,\"metric\":100,\"broadcast\":\"192.168.1.255\",\"scope\":\"global\",\"dynamic\":true,\"label\":\"eno1\",\"valid_life_time\":75320,\"preferred_life_time\":75320},{\"family\":\"inet6\",\"local\":\"fe80::92b1:1cff:fe1f:6ac2\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]}]\n",
+      "lspci": "0000:01:00.0 Ethernet controller [0200]: Broadcom Inc. and subsidiaries NetXtreme II BCM57800 1/10 Gigabit Ethernet [14e4:168a] (rev 10)\n",
+      "mtu": "1500",
+      "numa_node": "0",
+      "operstate": "up",
+      "pci_address": "0000:01:00.0",
+      "speed": "10000",
+      "vendor": "0x14e4"
+    },
+    "enp68s0np0": {
+      "address": "0c:42:a1:22:e4:b6",
+      "device": "0x1017",
+      "ethtool": "Settings for enp68s0np0:\n\tSupported ports: [ Backplane ]\n\tSupported link modes:   1000baseKX/Full\n\t                        10000baseKR/Full\n\t                        40000baseKR4/Full\n\t                        40000baseCR4/Full\n\t                        40000baseSR4/Full\n\t                        40000baseLR4/Full\n\t                        25000baseCR/Full\n\t                        25000baseKR/Full\n\t                        25000baseSR/Full\n\t                        50000baseCR2/Full\n\t                        50000baseKR2/Full\n\t                        100000baseKR4/Full\n\t                        100000baseSR4/Full\n\t                        100000baseCR4/Full\n\t                        100000baseLR4_ER4/Full\n\tSupported pause frame use: Symmetric\n\tSupports auto-negotiation: Yes\n\tSupported FEC modes: None\t RS\t BASER\n\tAdvertised link modes:  1000baseKX/Full\n\t                        10000baseKR/Full\n\t                        40000baseKR4/Full\n\t                        40000baseCR4/Full\n\t                        40000baseSR4/Full\n\t                        40000baseLR4/Full\n\t                        25000baseCR/Full\n\t                        25000baseKR/Full\n\t                        25000baseSR/Full\n\t                        50000baseCR2/Full\n\t                        50000baseKR2/Full\n\t                        100000baseKR4/Full\n\t                        100000baseSR4/Full\n\t                        100000baseCR4/Full\n\t                        100000baseLR4_ER4/Full\n\tAdvertised pause frame use: Symmetric\n\tAdvertised auto-negotiation: Yes\n\tAdvertised FEC modes: RS\n\tLink partner advertised link modes:  Not reported\n\tLink partner advertised pause frame use: No\n\tLink partner advertised auto-negotiation: Yes\n\tLink partner advertised FEC modes: Not reported\n\tSpeed: 100000Mb/s\n\tDuplex: Full\n\tAuto-negotiation: on\n\tPort: Direct Attach Copper\n\tPHYAD: 0\n\tTransceiver: internal\n\tSupports Wake-on: d\n\tWake-on: d\n        Current message level: 0x00000004 (4)\n                               link\n\tLink detected: yes\n",
+      "ethtool_driver": "driver: mlx5_core\nversion: 5.15.0-187-generic\nfirmware-version: 16.35.8008 (MT_0000000011)\nexpansion-rom-version: \nbus-info: 0000:44:00.0\nsupports-statistics: yes\nsupports-test: yes\nsupports-eeprom-access: no\nsupports-register-dump: no\nsupports-priv-flags: yes\n",
+      "ip_address": "[{\"ifindex\":8,\"ifname\":\"enp68s0np0\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":1500,\"qdisc\":\"mq\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":1000,\"link_type\":\"ether\",\"address\":\"0c:42:a1:22:e4:b6\",\"broadcast\":\"ff:ff:ff:ff:ff:ff\",\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.100.0.2\",\"prefixlen\":30,\"broadcast\":\"10.100.0.3\",\"scope\":\"global\",\"label\":\"enp68s0np0\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"fe80::e42:a1ff:fe22:e4b6\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]}]\n",
+      "lspci": "0000:44:00.0 Ethernet controller [0200]: Mellanox Technologies MT27800 Family [ConnectX-5] [15b3:1017]\n",
+      "mtu": "1500",
+      "numa_node": "1",
+      "operstate": "up",
+      "pci_address": "0000:44:00.0",
+      "speed": "100000",
+      "vendor": "0x15b3"
+    },
+    "ibp65s0": {
+      "address": "80:00:00:28:fe:80:00:00:00:00:00:00:00:02:c9:03:00:e8:cf:c0",
+      "device": "0x1011",
+      "ethtool": "Settings for ibp65s0:\n\tSupported ports: [  ]\n\tSupported link modes:   Not reported\n\tSupported pause frame use: No\n\tSupports auto-negotiation: No\n\tSupported FEC modes: Not reported\n\tAdvertised link modes:  Not reported\n\tAdvertised pause frame use: No\n\tAdvertised auto-negotiation: No\n\tAdvertised FEC modes: Not reported\n\tSpeed: 40000Mb/s\n\tDuplex: Full\n\tAuto-negotiation: on\n\tPort: Other\n\tPHYAD: 255\n\tTransceiver: internal\n\tLink detected: yes\n",
+      "ethtool_driver": "driver: ib_ipoib\nversion: 5.15.0-187-generic\nfirmware-version: 10.16.1200\nexpansion-rom-version: \nbus-info: 0000:41:00.0\nsupports-statistics: yes\nsupports-test: no\nsupports-eeprom-access: no\nsupports-register-dump: no\nsupports-priv-flags: no\n",
+      "ip_address": "[{\"ifindex\":9,\"ifname\":\"ibp65s0\",\"flags\":[\"BROADCAST\",\"MULTICAST\",\"UP\",\"LOWER_UP\"],\"mtu\":65520,\"qdisc\":\"fq_codel\",\"operstate\":\"UP\",\"group\":\"default\",\"txqlen\":256,\"link_type\":\"infiniband\",\"address\":\"80:00:00:28:fe:80:00:00:00:00:00:00:00:02:c9:03:00:e8:cf:c0\",\"broadcast\":\"00:ff:ff:ff:ff:12:40:1b:ff:ff:00:00:00:00:00:00:ff:ff:ff:ff\",\"addr_info\":[{\"family\":\"inet\",\"local\":\"10.88.88.2\",\"prefixlen\":24,\"broadcast\":\"10.88.88.255\",\"scope\":\"global\",\"label\":\"ibp65s0\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295},{\"family\":\"inet6\",\"local\":\"fe80::202:c903:e8:cfc0\",\"prefixlen\":64,\"scope\":\"link\",\"valid_life_time\":4294967295,\"preferred_life_time\":4294967295}]}]\n",
+      "lspci": "0000:41:00.0 Infiniband controller [0207]: Mellanox Technologies MT27600 [Connect-IB] [15b3:1011]\n",
+      "mtu": "65520",
+      "numa_node": "1",
+      "operstate": "up",
+      "pci_address": "0000:41:00.0",
+      "speed": "40000",
+      "vendor": "0x15b3"
+    }
+  },
+  "irq_affinity": [
+    {
+      "affinity": "0,4,8,12,16,20,24,28,32,36,40,44",
+      "irq": "161",
+      "line": "161:          0        101          0          0          0          0          0          0     766739          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        133          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       3314          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 524288-edge      eno1"
+    },
+    {
+      "affinity": "0,4,8,12,16,20,24,28,32,36,40,44",
+      "irq": "163",
+      "line": "163:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0    5658002          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        441          0          0          0          0          0          0          0      67018          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 524290-edge      eno1-fp-0"
+    },
+    {
+      "affinity": "0,4,8,12,16,20,24,28,32,36,40,44",
+      "irq": "164",
+      "line": "164:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0    2374085          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       2443          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 524291-edge      eno1-fp-1"
+    },
+    {
+      "affinity": "0,4,8,12,16,20,24,28,32,36,40,44",
+      "irq": "165",
+      "line": "165:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0    4061585          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        183          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      69464          0          0          0  IR-PCI-MSI 524292-edge      eno1-fp-2"
+    },
+    {
+      "affinity": "0,4,8,12,16,20,24,28,32,36,40,44",
+      "irq": "166",
+      "line": "166:          0          0          0          0          0          0          0          0    2950476          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0         82          0          0          0          0          0          0          0        679          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 524293-edge      eno1-fp-3"
+    },
+    {
+      "affinity": "0,4,8,12,16,20,24,28,32,36,40,44",
+      "irq": "167",
+      "line": "167:          0          0          0          0          0          0          0          0          0          0          0          0    4675888          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      14215          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 524294-edge      eno1-fp-4"
+    },
+    {
+      "affinity": "0,4,8,12,16,20,24,28,32,36,40,44",
+      "irq": "168",
+      "line": "168:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0    3339087          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      10665          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0         47          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 524295-edge      eno1-fp-5"
+    },
+    {
+      "affinity": "0,4,8,12,16,20,24,28,32,36,40,44",
+      "irq": "169",
+      "line": "169:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0    4072433          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       1342          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0         55          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 524296-edge      eno1-fp-6"
+    },
+    {
+      "affinity": "0,4,8,12,16,20,24,28,32,36,40,44",
+      "irq": "170",
+      "line": "170:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0    3534863          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       7436          0          0          0         62          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 524297-edge      eno1-fp-7"
+    },
+    {
+      "affinity": "",
+      "interface": "eno1",
+      "irq": "162",
+      "line": "",
+      "pci_address": "0000:01:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "399",
+      "line": "399:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       9688          0          0          0      58278          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651584-edge      mlx5_async0@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "400",
+      "line": "400:          0          2          0          0          0          0          0          0          0          0          0          0          0      39771          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0         18          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651585-edge      mlx5_comp0@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "5",
+      "interface": "enp68s0np0",
+      "irq": "401",
+      "line": "401:          0          0          0          0          0       1288          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651586-edge      mlx5_comp1@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "402",
+      "line": "402:          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0      38828          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651587-edge      mlx5_comp2@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "403",
+      "line": "403:          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0      32980          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          3          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651588-edge      mlx5_comp3@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "404",
+      "line": "404:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0      17540          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651589-edge      mlx5_comp4@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "405",
+      "line": "405:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0      11073          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          5          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651590-edge      mlx5_comp5@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "406",
+      "line": "406:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      54936          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651591-edge      mlx5_comp6@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "407",
+      "line": "407:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      19410          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651592-edge      mlx5_comp7@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "408",
+      "line": "408:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0      33545          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651593-edge      mlx5_comp8@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "409",
+      "line": "409:          0          0          0          0          0      12083          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651594-edge      mlx5_comp9@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "410",
+      "line": "410:          0       1147          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        944          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651595-edge      mlx5_comp10@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "411",
+      "line": "411:          0      26970          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651596-edge      mlx5_comp11@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "412",
+      "line": "412:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       2020          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651597-edge      mlx5_comp12@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "413",
+      "line": "413:          0          0          0          0          0      29257          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651598-edge      mlx5_comp13@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "414",
+      "line": "414:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       9715          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651599-edge      mlx5_comp14@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "415",
+      "line": "415:          0          0          0          0          0          0          0          0          0       1851          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0         30          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651600-edge      mlx5_comp15@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "416",
+      "line": "416:          0          0          0          0          0       8175          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651601-edge      mlx5_comp16@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "417",
+      "line": "417:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       3458          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651602-edge      mlx5_comp17@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "418",
+      "line": "418:          0          0          0          0          0          0          0          0          0          0          0          0          0       4150          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0         35          0          0  IR-PCI-MSI 35651603-edge      mlx5_comp18@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "419",
+      "line": "419:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       1530          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651604-edge      mlx5_comp19@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "420",
+      "line": "420:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       2474          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651605-edge      mlx5_comp20@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "421",
+      "line": "421:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      32675          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0       6026          0          0          0          0          0          0  IR-PCI-MSI 35651606-edge      mlx5_comp21@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "422",
+      "line": "422:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      17085          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0  IR-PCI-MSI 35651607-edge      mlx5_comp22@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "423",
+      "line": "423:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       2158          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0  IR-PCI-MSI 35651608-edge      mlx5_comp23@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "424",
+      "line": "424:          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        309          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651609-edge      mlx5_comp24@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "425",
+      "line": "425:          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       2932          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651610-edge      mlx5_comp25@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "426",
+      "line": "426:          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        273          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651611-edge      mlx5_comp26@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "427",
+      "line": "427:          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      31959          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651612-edge      mlx5_comp27@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "428",
+      "line": "428:          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      90217          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651613-edge      mlx5_comp28@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "429",
+      "line": "429:          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       3202          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651614-edge      mlx5_comp29@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "430",
+      "line": "430:          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        144          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651615-edge      mlx5_comp30@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "431",
+      "line": "431:          0       9654          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651616-edge      mlx5_comp31@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "432",
+      "line": "432:          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        235          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651617-edge      mlx5_comp32@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "433",
+      "line": "433:          0          0          0          0          0      16958          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651618-edge      mlx5_comp33@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "434",
+      "line": "434:          0          0          0          0          0          0          0          0          0          0          0          0          0       2612          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651619-edge      mlx5_comp34@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "435",
+      "line": "435:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        215          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651620-edge      mlx5_comp35@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "436",
+      "line": "436:          0          0          0          0          0          0          0          0          0      87774          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651621-edge      mlx5_comp36@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "437",
+      "line": "437:          0          0          0          0          0          0          0          0          0      19955          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651622-edge      mlx5_comp37@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "438",
+      "line": "438:          0          0          0          0          0          0          0          0          0          0          0          0          0        311          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651623-edge      mlx5_comp38@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "439",
+      "line": "439:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       3576          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651624-edge      mlx5_comp39@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "440",
+      "line": "440:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       5418          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651625-edge      mlx5_comp40@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "441",
+      "line": "441:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0       1113          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651626-edge      mlx5_comp41@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "442",
+      "line": "442:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0      10561          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651627-edge      mlx5_comp42@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "443",
+      "line": "443:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0      13395          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651628-edge      mlx5_comp43@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "444",
+      "line": "444:          0          0          0          0          0          0          0          0          0        350          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651629-edge      mlx5_comp44@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "445",
+      "line": "445:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        280          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651630-edge      mlx5_comp45@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "446",
+      "line": "446:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0        225          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651631-edge      mlx5_comp46@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "447",
+      "line": "447:          0       6284          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651632-edge      mlx5_comp47@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "448",
+      "line": "448:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        313          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651633-edge      mlx5_comp48@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "449",
+      "line": "449:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0        344          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651634-edge      mlx5_comp49@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "450",
+      "line": "450:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      30400          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651635-edge      mlx5_comp50@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "451",
+      "line": "451:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0       3782          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651636-edge      mlx5_comp51@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "452",
+      "line": "452:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0        237          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651637-edge      mlx5_comp52@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "453",
+      "line": "453:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0        994          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651638-edge      mlx5_comp53@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "454",
+      "line": "454:          0      49065          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651639-edge      mlx5_comp54@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "455",
+      "line": "455:          0          0          0          0          0          0          0          0          0          0          0          0          0        311          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651640-edge      mlx5_comp55@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "456",
+      "line": "456:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0       1142          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          5          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651641-edge      mlx5_comp56@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "457",
+      "line": "457:          0        194          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651642-edge      mlx5_comp57@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "458",
+      "line": "458:          0          0          0          0          0          0          0          0          0      27357          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651643-edge      mlx5_comp58@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "459",
+      "line": "459:          0          0          0          0          0      11202          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651644-edge      mlx5_comp59@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "460",
+      "line": "460:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        224          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651645-edge      mlx5_comp60@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "461",
+      "line": "461:          0          0          0          0          0          0          0          0          0       8908          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651646-edge      mlx5_comp61@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "1,5,9,13,17,21,25,29,33,37,41,45",
+      "interface": "enp68s0np0",
+      "irq": "462",
+      "line": "462:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0        251          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          2          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 35651647-edge      mlx5_comp62@pci:0000:44:00.0",
+      "pci_address": "0000:44:00.0"
+    },
+    {
+      "affinity": "37",
+      "interface": "ibp65s0",
+      "irq": "204",
+      "line": "204:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0       7849          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      40459          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078720-edge      mlx5_async0@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "53",
+      "interface": "ibp65s0",
+      "irq": "205",
+      "line": "205:          0        299          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0     416102          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078721-edge      mlx5_comp0@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "9",
+      "interface": "ibp65s0",
+      "irq": "206",
+      "line": "206:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078722-edge      mlx5_comp1@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "25",
+      "interface": "ibp65s0",
+      "irq": "207",
+      "line": "207:          0          0          0          0          0          0          0          0          0          1          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      71020          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078723-edge      mlx5_comp2@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "93",
+      "interface": "ibp65s0",
+      "irq": "208",
+      "line": "208:          0          0          0          0          0          0          0          0          0          0          0          0          0          5          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0      52988          0          0  IR-PCI-MSI 34078724-edge      mlx5_comp3@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "89",
+      "interface": "ibp65s0",
+      "irq": "209",
+      "line": "209:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078725-edge      mlx5_comp4@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "61",
+      "interface": "ibp65s0",
+      "irq": "210",
+      "line": "210:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078726-edge      mlx5_comp5@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "77",
+      "interface": "ibp65s0",
+      "irq": "211",
+      "line": "211:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078727-edge      mlx5_comp6@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "57",
+      "interface": "ibp65s0",
+      "irq": "212",
+      "line": "212:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078728-edge      mlx5_comp7@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "73",
+      "interface": "ibp65s0",
+      "irq": "213",
+      "line": "213:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078729-edge      mlx5_comp8@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "45",
+      "interface": "ibp65s0",
+      "irq": "214",
+      "line": "214:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078730-edge      mlx5_comp9@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "41",
+      "interface": "ibp65s0",
+      "irq": "215",
+      "line": "215:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078731-edge      mlx5_comp10@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "1",
+      "interface": "ibp65s0",
+      "irq": "216",
+      "line": "216:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078732-edge      mlx5_comp11@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "13",
+      "interface": "ibp65s0",
+      "irq": "217",
+      "line": "217:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078733-edge      mlx5_comp12@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "81",
+      "interface": "ibp65s0",
+      "irq": "218",
+      "line": "218:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078734-edge      mlx5_comp13@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "85",
+      "interface": "ibp65s0",
+      "irq": "219",
+      "line": "219:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078735-edge      mlx5_comp14@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "57",
+      "interface": "ibp65s0",
+      "irq": "220",
+      "line": "220:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078736-edge      mlx5_comp15@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "85",
+      "interface": "ibp65s0",
+      "irq": "221",
+      "line": "221:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078737-edge      mlx5_comp16@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "49",
+      "interface": "ibp65s0",
+      "irq": "222",
+      "line": "222:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078738-edge      mlx5_comp17@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "61",
+      "interface": "ibp65s0",
+      "irq": "223",
+      "line": "223:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078739-edge      mlx5_comp18@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "33",
+      "interface": "ibp65s0",
+      "irq": "224",
+      "line": "224:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078740-edge      mlx5_comp19@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "37",
+      "interface": "ibp65s0",
+      "irq": "225",
+      "line": "225:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078741-edge      mlx5_comp20@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "77",
+      "interface": "ibp65s0",
+      "irq": "226",
+      "line": "226:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078742-edge      mlx5_comp21@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "9",
+      "interface": "ibp65s0",
+      "irq": "227",
+      "line": "227:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078743-edge      mlx5_comp22@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "69",
+      "interface": "ibp65s0",
+      "irq": "228",
+      "line": "228:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078744-edge      mlx5_comp23@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "93",
+      "interface": "ibp65s0",
+      "irq": "229",
+      "line": "229:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078745-edge      mlx5_comp24@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "49",
+      "interface": "ibp65s0",
+      "irq": "230",
+      "line": "230:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078746-edge      mlx5_comp25@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "65",
+      "interface": "ibp65s0",
+      "irq": "231",
+      "line": "231:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078747-edge      mlx5_comp26@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "29",
+      "interface": "ibp65s0",
+      "irq": "232",
+      "line": "232:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078748-edge      mlx5_comp27@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "57",
+      "interface": "ibp65s0",
+      "irq": "233",
+      "line": "233:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078749-edge      mlx5_comp28@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "21",
+      "interface": "ibp65s0",
+      "irq": "234",
+      "line": "234:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078750-edge      mlx5_comp29@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "45",
+      "interface": "ibp65s0",
+      "irq": "235",
+      "line": "235:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078751-edge      mlx5_comp30@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "65",
+      "interface": "ibp65s0",
+      "irq": "236",
+      "line": "236:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078752-edge      mlx5_comp31@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "1",
+      "interface": "ibp65s0",
+      "irq": "237",
+      "line": "237:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078753-edge      mlx5_comp32@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "53",
+      "interface": "ibp65s0",
+      "irq": "238",
+      "line": "238:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078754-edge      mlx5_comp33@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "81",
+      "interface": "ibp65s0",
+      "irq": "239",
+      "line": "239:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078755-edge      mlx5_comp34@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "69",
+      "interface": "ibp65s0",
+      "irq": "240",
+      "line": "240:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078756-edge      mlx5_comp35@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "93",
+      "interface": "ibp65s0",
+      "irq": "241",
+      "line": "241:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078757-edge      mlx5_comp36@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "17",
+      "interface": "ibp65s0",
+      "irq": "242",
+      "line": "242:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078758-edge      mlx5_comp37@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "49",
+      "interface": "ibp65s0",
+      "irq": "243",
+      "line": "243:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078759-edge      mlx5_comp38@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "5",
+      "interface": "ibp65s0",
+      "irq": "244",
+      "line": "244:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078760-edge      mlx5_comp39@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "33",
+      "interface": "ibp65s0",
+      "irq": "245",
+      "line": "245:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078761-edge      mlx5_comp40@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "73",
+      "interface": "ibp65s0",
+      "irq": "246",
+      "line": "246:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078762-edge      mlx5_comp41@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "77",
+      "interface": "ibp65s0",
+      "irq": "247",
+      "line": "247:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078763-edge      mlx5_comp42@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "49",
+      "interface": "ibp65s0",
+      "irq": "248",
+      "line": "248:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078764-edge      mlx5_comp43@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "69",
+      "interface": "ibp65s0",
+      "irq": "249",
+      "line": "249:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078765-edge      mlx5_comp44@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "53",
+      "interface": "ibp65s0",
+      "irq": "250",
+      "line": "250:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078766-edge      mlx5_comp45@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "81",
+      "interface": "ibp65s0",
+      "irq": "251",
+      "line": "251:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078767-edge      mlx5_comp46@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "25",
+      "interface": "ibp65s0",
+      "irq": "252",
+      "line": "252:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078768-edge      mlx5_comp47@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "29",
+      "interface": "ibp65s0",
+      "irq": "253",
+      "line": "253:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078769-edge      mlx5_comp48@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "89",
+      "interface": "ibp65s0",
+      "irq": "254",
+      "line": "254:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078770-edge      mlx5_comp49@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "21",
+      "interface": "ibp65s0",
+      "irq": "255",
+      "line": "255:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078771-edge      mlx5_comp50@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "61",
+      "interface": "ibp65s0",
+      "irq": "256",
+      "line": "256:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078772-edge      mlx5_comp51@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "65",
+      "interface": "ibp65s0",
+      "irq": "257",
+      "line": "257:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078773-edge      mlx5_comp52@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "89",
+      "interface": "ibp65s0",
+      "irq": "258",
+      "line": "258:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078774-edge      mlx5_comp53@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "53",
+      "interface": "ibp65s0",
+      "irq": "259",
+      "line": "259:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078775-edge      mlx5_comp54@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "41",
+      "interface": "ibp65s0",
+      "irq": "260",
+      "line": "260:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078776-edge      mlx5_comp55@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "69",
+      "interface": "ibp65s0",
+      "irq": "261",
+      "line": "261:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078777-edge      mlx5_comp56@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "13",
+      "interface": "ibp65s0",
+      "irq": "262",
+      "line": "262:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078778-edge      mlx5_comp57@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "17",
+      "interface": "ibp65s0",
+      "irq": "263",
+      "line": "263:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078779-edge      mlx5_comp58@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "85",
+      "interface": "ibp65s0",
+      "irq": "264",
+      "line": "264:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078780-edge      mlx5_comp59@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "5",
+      "interface": "ibp65s0",
+      "irq": "265",
+      "line": "265:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078781-edge      mlx5_comp60@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "57",
+      "interface": "ibp65s0",
+      "irq": "266",
+      "line": "266:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078782-edge      mlx5_comp61@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    },
+    {
+      "affinity": "73",
+      "interface": "ibp65s0",
+      "irq": "267",
+      "line": "267:          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0          0  IR-PCI-MSI 34078783-edge      mlx5_comp62@pci:0000:41:00.0",
+      "pci_address": "0000:41:00.0"
+    }
+  ],
+  "kernel": "Linux rain 5.15.0-187-generic #197-Ubuntu SMP Fri Jul 17 19:17:01 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "libraries": {
+    "iperf3": "iperf 3.9 (cJSON 1.7.13)\nLinux rain 5.15.0-187-generic #197-Ubuntu SMP Fri Jul 17 19:17:01 UTC 2026 x86_64\nOptional features available: CPU affinity setting, IPv6 flow label, SCTP, TCP congestion algorithm setting, sendfile / zerocopy, socket pacing, authentication\n",
+    "libibverbs": "1.14.39.0",
+    "rdma_core_packages": "libibverbs-dev 39.0-1\nlibibverbs1 39.0-1\nperftest 4.4+0.37-1\nrdma-core 39.0-1\n",
+    "stress_ng": "stress-ng, version 0.13.12 (gcc 11.2, x86_64 Linux 5.15.0-187-generic)\n"
+  },
+  "numa": "available: 4 nodes (0-3)\nnode 0 cpus: 0 4 8 12 16 20 24 28 32 36 40 44 48 52 56 60 64 68 72 76 80 84 88 92\nnode 0 size: 64395 MB\nnode 0 free: 60069 MB\nnode 1 cpus: 1 5 9 13 17 21 25 29 33 37 41 45 49 53 57 61 65 69 73 77 81 85 89 93\nnode 1 size: 129017 MB\nnode 1 free: 125255 MB\nnode 2 cpus: 2 6 10 14 18 22 26 30 34 38 42 46 50 54 58 62 66 70 74 78 82 86 90 94\nnode 2 size: 128970 MB\nnode 2 free: 126827 MB\nnode 3 cpus: 3 7 11 15 19 23 27 31 35 39 43 47 51 55 59 63 67 71 75 79 83 87 91 95\nnode 3 size: 129011 MB\nnode 3 free: 126879 MB\nnode distances:\nnode   0   1   2   3 \n  0:  10  20  30  20 \n  1:  20  10  20  30 \n  2:  30  20  10  20 \n  3:  20  30  20  10 \n",
+  "rdma": {
+    "ibp65s0": {
+      "ibv_devinfo": "hca_id:\tibp65s0\n\ttransport:\t\t\tInfiniBand (0)\n\tfw_ver:\t\t\t\t10.16.1200\n\tnode_guid:\t\t\t0002:c903:00e8:cfc0\n\tsys_image_guid:\t\t\t0002:c903:00e8:cfc0\n\tvendor_id:\t\t\t0x02c9\n\tvendor_part_id:\t\t\t4113\n\thw_ver:\t\t\t\t0x0\n\tboard_id:\t\t\tMT_1230110019\n\tphys_port_cnt:\t\t\t1\n\t\tport:\t1\n\t\t\tstate:\t\t\tPORT_ACTIVE (4)\n\t\t\tmax_mtu:\t\t4096 (5)\n\t\t\tactive_mtu:\t\t4096 (5)\n\t\t\tsm_lid:\t\t\t4660\n\t\t\tport_lid:\t\t4660\n\t\t\tport_lmc:\t\t0x00\n\t\t\tlink_layer:\t\tInfiniBand\n\n",
+      "lspci": "0000:41:00.0 Infiniband controller [0207]: Mellanox Technologies MT27600 [Connect-IB] [15b3:1011]\n",
+      "numa_node": "1",
+      "pci_address": "0000:41:00.0",
+      "rdma_link": "link ibp65s0/1 subnet_prefix fe80:0000:0000:0000 lid 4660 sm_lid 4660 lmc 0 state ACTIVE physical_state LINK_UP \n"
+    },
+    "rocep68s0": {
+      "ibv_devinfo": "hca_id:\trocep68s0\n\ttransport:\t\t\tInfiniBand (0)\n\tfw_ver:\t\t\t\t16.35.8008\n\tnode_guid:\t\t\t0c42:a103:0022:e4b6\n\tsys_image_guid:\t\t\t0c42:a103:0022:e4b6\n\tvendor_id:\t\t\t0x02c9\n\tvendor_part_id:\t\t\t4119\n\thw_ver:\t\t\t\t0x0\n\tboard_id:\t\t\tMT_0000000011\n\tphys_port_cnt:\t\t\t1\n\t\tport:\t1\n\t\t\tstate:\t\t\tPORT_ACTIVE (4)\n\t\t\tmax_mtu:\t\t4096 (5)\n\t\t\tactive_mtu:\t\t1024 (3)\n\t\t\tsm_lid:\t\t\t0\n\t\t\tport_lid:\t\t0\n\t\t\tport_lmc:\t\t0x00\n\t\t\tlink_layer:\t\tEthernet\n\n",
+      "lspci": "0000:44:00.0 Ethernet controller [0200]: Mellanox Technologies MT27800 Family [ConnectX-5] [15b3:1017]\n",
+      "numa_node": "1",
+      "pci_address": "0000:44:00.0",
+      "rdma_link": "link rocep68s0/1 state ACTIVE physical_state LINK_UP netdev enp68s0np0 \n"
+    }
+  },
+  "rdma_devices": "    device          \t   node GUID\n    ------          \t----------------\n    ibp65s0         \t0002c90300e8cfc0\n    rocep67s0f0     \t506b4b030043f93e\n    rocep67s0f1     \t506b4b030043f93f\n    rocep68s0       \t0c42a1030022e4b6\n",
+  "rdma_links": "link ibp65s0/1 subnet_prefix fe80:0000:0000:0000 lid 4660 sm_lid 4660 lmc 0 state ACTIVE physical_state LINK_UP \nlink rocep67s0f0/1 state DOWN physical_state DISABLED netdev enp67s0f0np0 \nlink rocep67s0f1/1 state DOWN physical_state DISABLED netdev enp67s0f1np1 \nlink rocep68s0/1 state ACTIVE physical_state LINK_UP netdev enp68s0np0 \n",
+  "rdma_resources": "0: ibp65s0: pd 4 cq 6 qp 5 cm_id 0 mr 0 ctx 1 srq 3 \n1: rocep67s0f0: pd 3 cq 4 qp 1 cm_id 0 mr 0 ctx 0 srq 2 \n2: rocep67s0f1: pd 3 cq 4 qp 1 cm_id 0 mr 0 ctx 0 srq 2 \n3: rocep68s0: pd 3 cq 4 qp 1 cm_id 0 mr 0 ctx 0 srq 2 \n",
+  "routes": "[{\"dst\":\"default\",\"gateway\":\"192.168.1.1\",\"dev\":\"eno1\",\"protocol\":\"dhcp\",\"prefsrc\":\"192.168.1.134\",\"metric\":100,\"flags\":[]},{\"dst\":\"10.88.88.0/24\",\"dev\":\"ibp65s0\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.88.88.2\",\"flags\":[]},{\"dst\":\"10.100.0.0/30\",\"dev\":\"enp68s0np0\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"10.100.0.2\",\"flags\":[]},{\"dst\":\"192.168.1.0/24\",\"dev\":\"eno1\",\"protocol\":\"kernel\",\"scope\":\"link\",\"prefsrc\":\"192.168.1.134\",\"metric\":100,\"flags\":[]},{\"dst\":\"192.168.1.1\",\"dev\":\"eno1\",\"protocol\":\"dhcp\",\"scope\":\"link\",\"prefsrc\":\"192.168.1.134\",\"metric\":100,\"flags\":[]}]\n",
+  "source_sha256": "bbbc98fe3a05f70e2747c69f42f08dbbc91461029a079e724c85ac32484ac496",
+  "source_version": "7.9p1",
+  "sysctls": {
+    "kernel.numa_balancing": "1",
+    "kernel.sched_rt_runtime_us": "950000",
+    "net.core.netdev_max_backlog": "1000",
+    "net.core.rmem_max": "33554432",
+    "net.core.wmem_max": "33554432"
+  }
+}

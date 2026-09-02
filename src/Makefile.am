@@ -45,7 +45,7 @@ ntpd_CFLAGS += -DSYSCONFDIR=\"$(sysconfdir)\"
 ntpd_CFLAGS += -DLOCALSTATEDIR=\"$(localstatedir)\"
 ntpd_CFLAGS += -DRUNSTATEDIR=\"$(runstatedir)\"
 
-ntpd_LDADD = $(PLATFORM_LDADD) $(PROG_LDADD) -lm
+ntpd_LDADD = $(PLATFORM_LDADD) $(PROG_LDADD) @RDMA_LIBS@ -lm
 ntpd_LDADD += $(top_builddir)/compat/libcompat.la
 if !HAVE_EXPLICIT_BZERO
 ntpd_LDADD += $(top_builddir)/compat/libcompatnoopt.la
@@ -59,6 +59,7 @@ else
 ntpd_SOURCES += constraint-disabled.c
 endif
 ntpd_SOURCES += control.c
+ntpd_SOURCES += experiment.c
 ntpd_SOURCES += log.c
 ntpd_SOURCES += log.h
 ntpd_SOURCES += ntp.c
@@ -73,6 +74,7 @@ ntpd_SOURCES += sensors.c
 else
 ntpd_SOURCES += fake-sensors.c
 endif
+ntpd_SOURCES += transport.c
 ntpd_SOURCES += server.c
 ntpd_SOURCES += util.c
 

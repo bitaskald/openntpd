@@ -1,0 +1,177 @@
+[experiment]
+name = "openntpd-four-transport"
+repetitions = 3
+random_seed = 20260901
+sample_interval_seconds = 1
+reply_timeout_seconds = 2
+settle_seconds = 10
+observation_seconds = 12
+alignment_tolerance_ms = 20.0
+reference_stability_offset_us = 50
+reference_stability_timeout_seconds = 7200
+reference_stability_poll_seconds = 5
+results_dir = "results"
+build = true
+install = false
+remote_prefix = "/tmp/openntpd-experiment"
+privsep_user = "daemon"
+ntp_port = 19123
+
+[durations]
+free_running = 20
+steady_state = 20
+cpu_contention = 12
+network_contention = 12
+directional_load = 12
+burst_interference = 20
+clock_offset_recovery = 30
+frequency_error_recovery = 30
+packet_loss = 16
+failure_recovery = 24
+
+[hosts.reference]
+label = "butterfy"
+ssh = "butterfly"
+ssh_hostname = "192.168.1.46"
+ssh_host_key_alias = "butterfly"
+# thunder is a control-plane jump host only; it carries no experiment traffic.
+ssh_jump = "thunder"
+ethernet_management_hostname = "192.168.1.46"
+infiniband_management_hostname = "10.88.88.4"
+expected_hostname = "butterfly"
+role = "reference"
+# Freeze external reference discipline while OpenNTPD serves the clock.  The
+# runner does not step or slew butterfly and restores this service afterward.
+stop_clock_services = ["systemd-timesyncd"]
+unrelated_load_cpus = "2,6,10,14"
+numa0_load_cpus = "4,8,12,16"
+numa1_load_cpus = "5,9,13,17"
+
+[hosts.client]
+label = "rain"
+ssh = "rain"
+ssh_hostname = "192.168.1.134"
+ssh_host_key_alias = "rain"
+ssh_jump = "thunder"
+ethernet_management_hostname = "192.168.1.134"
+infiniband_management_hostname = "10.88.88.2"
+expected_hostname = "rain"
+role = "client"
+stop_clock_services = ["systemd-timesyncd"]
+unrelated_load_cpus = "2,6,10,14"
+numa0_load_cpus = "4,8,12,16"
+numa1_load_cpus = "5,9,13,17"
+
+[transports.udp10]
+backend = "udp"
+contention_backend = "iperf3"
+description = "kernel UDP over Broadcom BCM57800 10GbE"
+reference_interface = "eno1"
+client_interface = "eno1"
+reference_ip = "192.168.1.46"
+client_ip = "192.168.1.134"
+reference_pci = "0000:01:00.0"
+client_pci = "0000:01:00.0"
+expected_driver = "bnx2x"
+expected_pci_id = "14e4:168a"
+expected_speed_mbps = 10000
+expected_numa = 0
+reference_cpu = "0"
+client_cpu = "0"
+
+[transports.udp100]
+backend = "udp"
+contention_backend = "perftest_ud"
+description = "kernel UDP over ConnectX-5 100GbE"
+reference_interface = "enp68s0np0"
+client_interface = "enp68s0np0"
+reference_ip = "10.100.0.1"
+client_ip = "10.100.0.2"
+reference_pci = "0000:44:00.0"
+client_pci = "0000:44:00.0"
+reference_rdma_device = "rocep68s0"
+client_rdma_device = "rocep68s0"
+rdma_port = 1
+expected_driver = "mlx5_core"
+expected_pci_id = "15b3:1017"
+expected_speed_mbps = 100000
+expected_numa = 1
+expected_link_layer = "Ethernet"
+reference_cpu = "1"
+client_cpu = "1"
+
+[transports.uudp100]
+backend = "raw_udp"
+contention_backend = "perftest_ud"
+description = "userspace Ethernet/IPv4/UDP through ConnectX-5 raw-packet verbs"
+reference_interface = "enp68s0np0"
+client_interface = "enp68s0np0"
+reference_ip = "10.100.0.1"
+client_ip = "10.100.0.2"
+reference_mac = "1c:34:da:76:33:f4"
+client_mac = "0c:42:a1:22:e4:b6"
+reference_pci = "0000:44:00.0"
+client_pci = "0000:44:00.0"
+reference_rdma_device = "rocep68s0"
+client_rdma_device = "rocep68s0"
+rdma_port = 1
+expected_driver = "mlx5_core"
+expected_pci_id = "15b3:1017"
+expected_speed_mbps = 100000
+expected_numa = 1
+expected_link_layer = "Ethernet"
+reference_cpu = "1"
+client_cpu = "1"
+
+[transports.ib40]
+backend = "rdma_ud"
+contention_backend = "perftest_ud"
+description = "native unreliable datagrams over the active 40Gb InfiniBand fabric"
+reference_interface = "ibp65s0"
+client_interface = "ibp65s0"
+reference_ip = "10.88.88.4"
+client_ip = "10.88.88.2"
+reference_pci = "0000:41:00.0"
+client_pci = "0000:41:00.0"
+reference_rdma_device = "ibp65s0"
+client_rdma_device = "ibp65s0"
+rdma_port = 1
+expected_driver = "ib_ipoib"
+expected_pci_id = "15b3:1011"
+expected_adapter = "MT27600 Connect-IB"
+requested_family_label = "ConnectX-3 40Gb InfiniBand"
+expected_speed_mbps = 40000
+expected_numa = 1
+expected_link_layer = "InfiniBand"
+reference_cpu = "1"
+client_cpu = "1"
+
+[network_load]
+levels_percent = [0, 25, 50, 90]
+ethernet_streams = 4
+perftest_streams = 4
+calibration_seconds = 6
+# This perftest release's software pacing control is approximately twice its
+# reported payload rate.  Calibration measures the sustainable payload rate;
+# this factor maps that measured rate back to the pacing input.
+perftest_rate_compensation = 2.0
+iperf_rate_compensation = 1.0
+large_udp_payload = 1400
+small_udp_payload = 64
+roce_large_message = 1024
+ib_large_message = 2048
+ib_small_message = 64
+burst_on_seconds = 2
+burst_off_seconds = 2
+
+[clock_tests]
+modest_offset_seconds = 0.25
+# OpenNTPD's safe startup policy steps a clock forward, never backward.  Put
+# rain behind butterfly so this condition exercises that startup step path.
+large_offset_seconds = -120.0
+frequency_error_ppm = 50.0
+
+[loss_tests]
+random_percent = [0.0, 0.1, 1.0, 5.0]
+burst_every = 20
+burst_length = 5
